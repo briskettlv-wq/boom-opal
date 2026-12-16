@@ -153,7 +153,7 @@
         <span class="text-xs text-slate-500 font-medium">סה"כ פריטים שנבחרו</span>
         <div class="flex items-baseline gap-1.5">
           <span id="totalItemsBadge" class="text-xl font-extrabold text-indigo-900">0</span>
-          <span class="text-xs text-slate-500">שורות (<span id="totalUnitsBadge">0</span> יח'/קרט')</span>
+          <span class="text-xs text-slate-500">שורות (<span id="totalUnitsBadge">0</span> קר')</span>
         </div>
       </div>
 
@@ -238,7 +238,7 @@
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
       <div class="text-center">
         <h3 class="text-lg font-extrabold text-slate-800">כניסת מנהל מערכת</h3>
-        <p class="text-xs text-slate-500 mt-1">הזן קוד גישה לניהול מגוון, סניפים ודוחות</p>
+        <p class="text-xs text-slate-500 mt-1">הזן קוד גישה לניהול הזמנות, מגוון, סניפים ודוחות</p>
       </div>
       <input type="password" id="adminPasswordInput" inputmode="numeric" placeholder="הזן סיסמה..."
         onkeydown="if(event.key==='Enter') verifyAdminPassword()"
@@ -254,10 +254,10 @@
   <!-- מסך ניהול מלא -->
   <div id="adminPanelModal" class="fixed inset-0 bg-slate-100 z-50 hidden overflow-y-auto">
     <div class="bg-indigo-950 text-white sticky top-0 z-10 px-4 py-3.5 shadow-md">
-      <div class="max-w-3xl mx-auto flex items-center justify-between">
+      <div class="max-w-5xl mx-auto flex items-center justify-between">
         <div>
           <h2 class="text-lg font-extrabold">ניהול מערכת - מגוון בום אופל</h2>
-          <p class="text-xs text-indigo-200">מוצרים, סניפים קבועים ומעקב חוסרים חודשי (מסונכרן לענן)</p>
+          <p class="text-xs text-indigo-200">הזמנות, מוצרים, סניפים קבועים ומעקב חוסרים חודשי (מסונכרן לענן)</p>
         </div>
         <button onclick="closeAdminPanel()" class="bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-sm font-bold">
           חזרה להזמנה ✕
@@ -266,9 +266,14 @@
     </div>
 
     <div class="bg-white border-b border-slate-200 sticky top-[62px] z-10">
-      <div class="max-w-3xl mx-auto flex px-4 pt-2 gap-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-5xl mx-auto flex px-4 pt-2 gap-2 overflow-x-auto no-scrollbar">
+        <button id="adminTabOrdersBtn" onclick="switchAdminTab('orders')"
+          class="px-4 py-2.5 text-sm font-extrabold border-b-2 border-indigo-900 text-indigo-900 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>הזמנות</span>
+          <span id="pendingOrdersTabBadge" class="bg-red-100 text-red-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
         <button id="adminTabProductsBtn" onclick="switchAdminTab('products')"
-          class="px-4 py-2.5 text-sm font-extrabold border-b-2 border-indigo-900 text-indigo-900 whitespace-nowrap transition">
+          class="px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
           ניהול מוצרים (<span id="adminProductsCount">0</span>)
         </button>
         <button id="adminTabBranchesBtn" onclick="switchAdminTab('branches')"
@@ -278,14 +283,47 @@
         <button id="adminTabReportBtn" onclick="switchAdminTab('report')"
           class="px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap transition flex items-center gap-1.5">
           <span>מעקב 30 יום</span>
-          <span id="reportTabBadge" class="bg-red-100 text-red-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          <span id="reportTabBadge" class="bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
         </button>
       </div>
     </div>
 
-    <div class="max-w-3xl mx-auto p-4 space-y-6 pb-16">
+    <div class="max-w-5xl mx-auto p-4 space-y-6 pb-16">
+
+      <!-- לשונית הזמנות שהתקבלו -->
+      <div id="adminOrdersSection" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-800">טבלת הזמנות סניפים</h3>
+            <p class="text-xs text-slate-500">כל הזמנה נשמרת כאן כ"לא שודרה" עד לאישור שלך</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="filterOrdersAll" onclick="setOrdersFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-900 text-white transition">הכל</button>
+            <button id="filterOrdersPending" onclick="setOrdersFilter('pending')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">לא שודרה</button>
+            <button id="filterOrdersSent" onclick="setOrdersFilter('sent')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">שודרה</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-right border-collapse min-w-[760px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
+              <tr>
+                <th class="px-3.5 py-3">סניף</th>
+                <th class="px-3.5 py-3">קרטונים</th>
+                <th class="px-3.5 py-3 whitespace-nowrap">תאריך הזמנה</th>
+                <th class="px-3.5 py-3 whitespace-nowrap">אספקה מבוקשת</th>
+                <th class="px-3.5 py-3">הערות</th>
+                <th class="px-3.5 py-3 whitespace-nowrap">סטטוס</th>
+                <th class="px-3.5 py-3 whitespace-nowrap">פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
       
-      <div id="adminProductsSection" class="space-y-6">
+      <!-- לשונית ניהול מוצרים -->
+      <div id="adminProductsSection" class="hidden space-y-6">
         <div id="productFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
           <div class="flex items-center justify-between border-b pb-2">
             <h3 id="productFormHeading" class="font-extrabold text-base text-slate-800">הוספת פריט חדש למגוון</h3>
@@ -350,11 +388,12 @@
             <h3 class="font-extrabold text-base text-slate-800">פריטים קיימים במגוון</h3>
             <button onclick="restoreDefaultDemo()" class="text-xs text-indigo-600 underline font-semibold">אתחל נתוני דוגמה</button>
           </div>
-          <p class="text-[11px] text-slate-500">לחץ על ✎ לעריכת פריט, או על ★ לסימון/ביטול כמוצר חדש או מומלץ.</p>
+          <p class="text-[11px] text-slate-500">לחץ על ↑ / ↓ לשינוי סדר התצוגה אצל הלקוח, על ✎ לעריכה, או על ★ לסימון כמוצר חדש/מומלץ.</p>
           <div id="adminProductsList" class="divide-y divide-slate-100"></div>
         </div>
       </div>
 
+      <!-- לשונית סניפים -->
       <div id="adminBranchesSection" class="hidden space-y-6">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
           <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">הוספת סניף בום חדש</h3>
@@ -378,6 +417,7 @@
         </div>
       </div>
 
+      <!-- לשונית מעקב 30 יום -->
       <div id="adminReportSection" class="hidden space-y-5">
         <div class="bg-gradient-to-l from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
@@ -468,9 +508,11 @@
     let products = JSON.parse(localStorage.getItem("boom_opal_products")) || [...DEFAULT_PRODUCTS];
     let branches = JSON.parse(localStorage.getItem("boom_opal_branches")) || [...DEFAULT_BRANCHES];
     let orderHistory = JSON.parse(localStorage.getItem("boom_opal_history")) || {};
+    let ordersLog = JSON.parse(localStorage.getItem("boom_opal_orders_log")) || [];
     let lastMonthlyAlertShown = Number(localStorage.getItem("boom_opal_last_alert")) || 0;
 
     let activeCategory = "תבניות אלומיניום";
+    let ordersFilter = "all";
     let quantities = {};
     let uploadedBase64Image = null;
     let editingProductId = null;
@@ -491,8 +533,9 @@
       localStorage.setItem("boom_opal_products", JSON.stringify(products));
       localStorage.setItem("boom_opal_branches", JSON.stringify(branches));
       localStorage.setItem("boom_opal_history", JSON.stringify(orderHistory));
+      localStorage.setItem("boom_opal_orders_log", JSON.stringify(ordersLog));
       try {
-        await setDoc(CONFIG_DOC_REF, { products, branches, orderHistory, updatedAt: Date.now() });
+        await setDoc(CONFIG_DOC_REF, { products, branches, orderHistory, ordersLog, updatedAt: Date.now() });
         setCloudDot("connected");
       } catch (err) {
         console.error("Firestore sync error:", err);
@@ -517,10 +560,15 @@
             orderHistory = data.orderHistory;
             localStorage.setItem("boom_opal_history", JSON.stringify(orderHistory));
           }
+          if (Array.isArray(data.ordersLog)) {
+            ordersLog = data.ordersLog;
+            localStorage.setItem("boom_opal_orders_log", JSON.stringify(ordersLog));
+          }
           renderTabs();
           renderProducts();
           checkMonthlyAlertBadge();
           if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
+            renderOrdersTable();
             renderAdminProducts();
             renderAdminBranches();
             renderGapReport();
@@ -806,11 +854,25 @@
       if (!orderHistory[branch]) orderHistory[branch] = {};
       const now = Date.now();
       selectedItems.forEach(item => { orderHistory[branch][item.id] = now; });
-      await syncStateToCloud();
-      checkMonthlyAlertBadge();
 
       const formattedDelivery = deliveryDate ? formatDateIL(deliveryDate) : "";
       const orderTimestamp = new Date().toLocaleDateString("he-IL");
+
+      const newOrderRecord = {
+        id: "ord_" + now,
+        branch,
+        orderer,
+        orderDate: orderTimestamp,
+        deliveryDate: formattedDelivery || "לפי יום חלוקה",
+        notes: notes || "",
+        items: selectedItems.map(item => ({ title: item.title, qty: quantities[item.id] })),
+        status: "pending",
+        createdAt: now
+      };
+      ordersLog.unshift(newOrderRecord);
+
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
 
       try {
         const wsData = [
@@ -828,7 +890,7 @@
         });
         const totalUnits = selectedItems.reduce((sum, item) => sum + quantities[item.id], 0);
         wsData.push([]);
-        wsData.push(["", "", "סה\"כ יחידות / קרטונים:", totalUnits]);
+        wsData.push(["", "", "סה\"כ קרטונים:", totalUnits]);
 
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.aoa_to_sheet(wsData);
@@ -844,19 +906,19 @@
         console.error("Excel export error:", err);
       }
 
-      // פורמט וואטסאפ נקי: שם סניף, תאריך באדום, פריטים ללא ברקוד + יח', והערות באדום
+      // פורמט וואטסאפ נקי: שם סניף, תאריך באדום, פריטים ללא ברקוד + קר', והערות באדום
       let msg = `*${branch}*\n`;
       if (formattedDelivery) msg += `🔴 *${formattedDelivery}* 🔴\n`;
       msg += `\n`;
       selectedItems.forEach((item) => {
-        msg += `• ${item.title} — ${quantities[item.id]} יח'\n`;
+        msg += `• ${item.title} — ${quantities[item.id]} קר'\n`;
       });
       if (notes) {
         msg += `\n🔴 *${notes}* 🔴`;
       }
 
       const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-      showToast("קובץ האקסל ירד! מעביר לוואטסאפ...");
+      showToast("ההזמנה נשמרה והאקסל ירד! מעביר לוואטסאפ...");
       setTimeout(() => { window.open(waUrl, "_blank"); }, 600);
     };
 
@@ -869,10 +931,13 @@
 
     function checkMonthlyAlertBadge() {
       const gaps = getAllBranchesGapData();
+      const pendingOrdersCount = ordersLog.filter(o => o.status !== "sent").length;
       const dot = document.getElementById("adminAlertDot");
-      const badge = document.getElementById("reportTabBadge");
-      if (badge) badge.textContent = gaps.length;
-      if (gaps.length > 0) dot.classList.remove("hidden");
+      const reportBadge = document.getElementById("reportTabBadge");
+      const pendingBadge = document.getElementById("pendingOrdersTabBadge");
+      if (reportBadge) reportBadge.textContent = gaps.length;
+      if (pendingBadge) pendingBadge.textContent = pendingOrdersCount;
+      if (gaps.length > 0 || pendingOrdersCount > 0) dot.classList.remove("hidden");
       else dot.classList.add("hidden");
     }
 
@@ -896,6 +961,90 @@
     window.closeMonthlyAlert = function() {
       document.getElementById("monthlyAlertModal").classList.add("hidden");
     };
+
+    window.setOrdersFilter = function(filter) {
+      ordersFilter = filter;
+      const btns = {
+        all: document.getElementById("filterOrdersAll"),
+        pending: document.getElementById("filterOrdersPending"),
+        sent: document.getElementById("filterOrdersSent")
+      };
+      Object.keys(btns).forEach(k => {
+        if (k === filter) {
+          btns[k].className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-900 text-white transition";
+        } else {
+          btns[k].className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+        }
+      });
+      renderOrdersTable();
+    };
+
+    window.toggleOrderStatus = async function(orderId) {
+      const order = ordersLog.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = order.status === "sent" ? "pending" : "sent";
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      renderOrdersTable();
+      showToast(order.status === "sent" ? "הזמנה סומנה כשודרה ✓" : "הזמנה הוחזרה ללא שודרה");
+    };
+
+    window.deleteOrderRecord = async function(orderId) {
+      ordersLog = ordersLog.filter(o => o.id !== orderId);
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      renderOrdersTable();
+      showToast("ההזמנה הוסרה מהרשימה");
+    };
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!tbody) return;
+      const pendingCount = ordersLog.filter(o => o.status !== "sent").length;
+      const badge = document.getElementById("pendingOrdersTabBadge");
+      if (badge) badge.textContent = pendingCount;
+
+      const filtered = ordersLog.filter(o => {
+        if (ordersFilter === "pending") return o.status !== "sent";
+        if (ordersFilter === "sent") return o.status === "sent";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400 text-sm">אין הזמנות להצגה בסינון הנוכחי</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const isSent = o.status === "sent";
+        const itemsHtml = (o.items || []).map(it => `• ${escapeHtml(it.title)} — <strong>${escapeHtml(it.qty)} קר'</strong>`).join("<br>");
+        return `
+          <tr class="${isSent ? 'bg-slate-50/60 text-slate-500' : 'bg-white'} hover:bg-indigo-50/30 transition align-top">
+            <td class="px-3.5 py-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(o.branch)}</td>
+            <td class="px-3.5 py-3 text-xs leading-relaxed">${itemsHtml}</td>
+            <td class="px-3.5 py-3 text-xs whitespace-nowrap">${escapeHtml(o.orderDate || "")}</td>
+            <td class="px-3.5 py-3 text-xs whitespace-nowrap">${escapeHtml(o.deliveryDate || "לפי יום חלוקה")}</td>
+            <td class="px-3.5 py-3 text-xs">${o.notes ? `<span class="text-red-700 font-semibold">${escapeHtml(o.notes)}</span>` : "—"}</td>
+            <td class="px-3.5 py-3 whitespace-nowrap">
+              ${isSent
+                ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🟢 שודרה</span>`
+                : `<span class="inline-flex items-center gap-1 bg-red-100 text-red-700 text-xs font-extrabold px-2.5 py-1 rounded-full">🔴 לא שודרה</span>`
+              }
+            </td>
+            <td class="px-3.5 py-3 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleOrderStatus('${o.id}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${isSent ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                  ${isSent ? "↩ החזר ללא שודרה" : "✓ סמן כשודרה"}
+                </button>
+                <button onclick="deleteOrderRecord('${o.id}')" title="מחק הזמנה"
+                  class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
 
     function renderGapReport() {
       const container = document.getElementById("gapReportContainer");
@@ -1020,10 +1169,11 @@
     };
 
     function openAdminPanel() {
+      renderOrdersTable();
       renderAdminProducts();
       renderAdminBranches();
       renderGapReport();
-      window.switchAdminTab("products");
+      window.switchAdminTab("orders");
       document.getElementById("adminPanelModal").classList.remove("hidden");
       maybeShowMonthlyPopup();
     }
@@ -1037,6 +1187,7 @@
 
     window.switchAdminTab = function(tab) {
       const tabs = {
+        orders:   { btn: "adminTabOrdersBtn",   sec: "adminOrdersSection" },
         products: { btn: "adminTabProductsBtn", sec: "adminProductsSection" },
         branches: { btn: "adminTabBranchesBtn", sec: "adminBranchesSection" },
         report:   { btn: "adminTabReportBtn",   sec: "adminReportSection" }
@@ -1055,6 +1206,7 @@
           secEl.classList.add("hidden");
         }
       });
+      if (tab === "orders") renderOrdersTable();
       if (tab === "report") renderGapReport();
     };
 
@@ -1179,6 +1331,18 @@
       showToast("הפריט נוסף ונשמר בענן!");
     };
 
+    window.moveProduct = async function(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= products.length) return;
+      const temp = products[index];
+      products[index] = products[newIndex];
+      products[newIndex] = temp;
+      await syncStateToCloud();
+      renderAdminProducts();
+      renderProducts();
+      showToast("סדר המוצרים עודכן!");
+    };
+
     window.toggleFeaturedProduct = async function(id) {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
@@ -1219,7 +1383,7 @@
         list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">הרשימה ריקה</p>`;
         return;
       }
-      list.innerHTML = products.map(p => `
+      list.innerHTML = products.map((p, idx) => `
         <div class="py-2.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover border bg-slate-50 shrink-0" />
@@ -1231,12 +1395,16 @@
               </p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveProduct(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="הזז למעלה"
+              class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↑</button>
+            <button onclick="moveProduct(${idx}, 1)" ${idx === products.length - 1 ? 'disabled' : ''} title="הזז למטה"
+              class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↓</button>
             <button onclick="startEditProduct('${p.id}')" title="ערוך פריט"
-              class="w-9 h-9 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center text-sm font-bold transition">✎</button>
+              class="w-8 h-8 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center text-sm font-bold transition">✎</button>
             <button onclick="toggleFeaturedProduct('${p.id}')" title="${p.featured ? 'הסר ממומלצים' : 'סמן כחדש/מומלץ'}"
-              class="w-9 h-9 rounded-lg border flex items-center justify-center text-lg transition ${p.featured ? 'bg-amber-400 border-amber-500 text-indigo-950 shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'}">★</button>
-            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
+              class="w-8 h-8 rounded-lg border flex items-center justify-center text-base transition ${p.featured ? 'bg-amber-400 border-amber-500 text-indigo-950 shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'}">★</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
           </div>
         </div>
       `).join("");
