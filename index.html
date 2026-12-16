@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>מגוון בום אופל - הזמנת מגוון לסניפים</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) לייצוא קובץ אקסל אמיתי -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- גופן עברי נקי וברור -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,26 +15,15 @@
       background-color: #f3f4f6;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
   </style>
 </head>
 <body class="pb-28 text-slate-800 select-none">
 
-  <!-- כותרת עליונה (Header) -->
   <header class="bg-gradient-to-l from-indigo-950 via-blue-900 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -53,7 +39,6 @@
         </div>
       </div>
 
-      <!-- כפתור כניסה לממשק ניהול -->
       <button onclick="openAdminAuth()" title="ממשק ניהול" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white flex items-center gap-1.5 text-xs font-medium relative">
         <span id="adminAlertDot" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 border-2 border-indigo-950 rounded-full animate-pulse"></span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -64,21 +49,15 @@
       </button>
     </div>
 
-    <!-- סרגל 5 הלשוניות -->
     <div class="bg-white text-slate-700 border-b border-slate-200 shadow-sm">
-      <div id="tabsContainer" class="max-w-3xl mx-auto flex overflow-x-auto no-scrollbar px-2 py-1.5 gap-1.5">
-        <!-- הלשוניות ירונדרו כאן דינמית -->
-      </div>
+      <div id="tabsContainer" class="max-w-3xl mx-auto flex overflow-x-auto no-scrollbar px-2 py-1.5 gap-1.5"></div>
     </div>
   </header>
 
-  <!-- תוכן ראשי -->
   <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
-    <!-- פרטי הסניף והמזמין -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- בחירת/חיפוש סניף קבוע -->
         <div class="relative" id="branchFieldWrapper">
           <label class="block text-xs font-bold text-slate-500 mb-1">שם הסניף <span class="text-red-500">*</span></label>
           <div class="relative">
@@ -91,9 +70,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
-          <!-- תפריט השלמה אוטומטית לסניפים -->
-          <div id="branchSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100">
-          </div>
+          <div id="branchSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
         </div>
 
         <div>
@@ -104,7 +81,6 @@
       </div>
     </section>
 
-    <!-- כותרת קטגוריה נוכחית וסיכום מהיר -->
     <div class="flex items-center justify-between px-1">
       <h2 id="currentCategoryTitle" class="text-lg font-extrabold text-slate-800">תבניות אלומיניום</h2>
       <button onclick="resetQuantities()" id="resetBtn" class="hidden text-xs text-red-600 hover:text-red-700 font-semibold underline">
@@ -112,12 +88,8 @@
       </button>
     </div>
 
-    <!-- רשימת המוצרים -->
-    <section id="productsList" class="space-y-2.5">
-      <!-- כרטיסי מוצרים ירונדרו כאן -->
-    </section>
+    <section id="productsList" class="space-y-2.5"></section>
 
-    <!-- תחתית הטופס: מועד אספקה מבוקש והערות -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 mt-6">
       <h3 class="text-sm font-extrabold text-slate-700 border-b border-slate-100 pb-2">פרטי אספקה והערות להזמנה</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -139,7 +111,6 @@
 
   </main>
 
-  <!-- סרגל שליחה תחתון צף -->
   <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-30">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
       <div class="flex flex-col">
@@ -160,7 +131,7 @@
     </div>
   </div>
 
-  <!-- מודל תזכורת ויזואלית לפני שליחה (פריטים שלא הוזמנו מעל 30 יום) -->
+  <!-- מודל תזכורת ויזואלית לפני שליחה -->
   <div id="upsellModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -171,11 +142,7 @@
         </div>
         <button onclick="closeUpsellModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 text-lg font-bold">✕</button>
       </div>
-
-      <!-- גלריית תמונות גדולות -->
-      <div id="upsellGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto py-1 px-0.5 flex-1">
-      </div>
-
+      <div id="upsellGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto py-1 px-0.5 flex-1"></div>
       <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
         <button onclick="finalizeOrderSubmit()"
           class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
@@ -192,22 +159,17 @@
     </div>
   </div>
 
-  <!-- מודל התראה חודשית אוטומטית בכניסה לניהול -->
+  <!-- מודל התראה חודשית -->
   <div id="monthlyAlertModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-amber-500">
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
-          🔔
-        </div>
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">🔔</div>
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">התראת מעקב מגוון חודשית</h3>
           <p class="text-xs text-slate-500">בדיקת סניפים שלא הזמינו פריטים מעל 30 יום</p>
         </div>
       </div>
-
-      <div id="monthlyAlertSummary" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 text-sm text-slate-700 space-y-1">
-      </div>
-
+      <div id="monthlyAlertSummary" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 text-sm text-slate-700 space-y-1"></div>
       <div class="flex flex-col gap-2 pt-1">
         <button onclick="exportMonthlyGapReport(true); closeMonthlyAlert();"
           class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
@@ -253,7 +215,7 @@
     </div>
   </div>
 
-  <!-- מסך ניהול מלא (אדמין) -->
+  <!-- מסך ניהול מלא -->
   <div id="adminPanelModal" class="fixed inset-0 bg-slate-100 z-50 hidden overflow-y-auto">
     <div class="bg-indigo-950 text-white sticky top-0 z-10 px-4 py-3.5 shadow-md">
       <div class="max-w-3xl mx-auto flex items-center justify-between">
@@ -267,7 +229,6 @@
       </div>
     </div>
 
-    <!-- לשוניות ניהול פנימיות -->
     <div class="bg-white border-b border-slate-200 sticky top-[62px] z-10">
       <div class="max-w-3xl mx-auto flex px-4 pt-2 gap-2 overflow-x-auto no-scrollbar">
         <button id="adminTabProductsBtn" onclick="switchAdminTab('products')"
@@ -288,11 +249,9 @@
 
     <div class="max-w-3xl mx-auto p-4 space-y-6 pb-16">
       
-      <!-- א. לשונית ניהול מוצרים -->
       <div id="adminProductsSection" class="space-y-6">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
           <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">הוספת פריט חדש למגוון</h3>
-          
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">תיאור הפריט <span class="text-red-500">*</span></label>
@@ -327,4 +286,858 @@
 
           <div id="newImgPreviewWrap" class="hidden flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <img id="newImgPreview" src="" class="w-14 h-14 object-cover rounded-lg border bg-white" />
-            <span class="text-xs text-slate-60
+            <span class="text-xs text-slate-600 font-medium">תצוגה מקדימה של התמונה שתתווסף לענן</span>
+          </div>
+
+          <button onclick="addNewProduct()"
+            class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl text-sm shadow transition">
+            + הוסף פריט לרשימת המגוון
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="font-extrabold text-base text-slate-800">פריטים קיימים במגוון</h3>
+            <button onclick="restoreDefaultDemo()" class="text-xs text-indigo-600 underline font-semibold">אתחל נתוני דוגמה</button>
+          </div>
+          <div id="adminProductsList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <div id="adminBranchesSection" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">הוספת סניף בום חדש</h3>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="newBranchNameInput" placeholder="הקלד שם סניף (לדוגמה: בום באר שבע ביג)"
+              onkeydown="if(event.key==='Enter') addNewBranch()"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            <button onclick="addNewBranch()"
+              class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
+              + הוסף סניף
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="font-extrabold text-base text-slate-800">רשימת הסניפים הקבועים</h3>
+            <span class="text-xs text-slate-500">זמינים בחיפוש מהיר במסך ההזמנה</span>
+          </div>
+          <div id="adminBranchesList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <div id="adminReportSection" class="hidden space-y-5">
+        <div class="bg-gradient-to-l from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">דוח מעקב פריטים שלא הוזמנו (30+ יום)</h3>
+            <p class="text-xs text-slate-600 mt-0.5">הצלבה אוטומטית בין כל סניפי בום לבין הפריטים במגוון</p>
+          </div>
+          <button onclick="exportMonthlyGapReport(true)"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow flex items-center gap-2 shrink-0 transition">
+            <span>ייצוא אקסל + שליחה אליי</span>
+          </button>
+        </div>
+
+        <div id="gapReportContainer" class="space-y-3"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-xl z-[70] hidden transition-opacity"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBv6ycCBtD1B79bZgrp6jD8opXjNB0rppg",
+      authDomain: "boom-opal.firebaseapp.com",
+      projectId: "boom-opal",
+      storageBucket: "boom-opal.firebasestorage.app",
+      messagingSenderId: "958726322989",
+      appId: "1:958726322989:web:6532c5790e30e3370b71a4",
+      measurementId: "G-70TNM7L8LY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const CONFIG_DOC_REF = doc(db, "boom_opal_system", "main_state");
+
+    const CATEGORIES = ["תבניות אלומיניום", "תבניות קשיחות", "רדידי אלומיניום", "ניילון נצמד", "שונות"];
+    const OWNER_WHATSAPP = "972547675004";
+    const ADMIN_PASS = "1826";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    function createPlaceholderSVG(label, bgColor = "#e0e7ff", textColor = "#1e1b4b") {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="24" fill="${bgColor}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="22" fill="${textColor}">${label}</text></svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_BRANCHES = [
+      "בום ראשון לציון", "בום חולון", "בום בת ים", "בום פתח תקווה",
+      "בום נתניה", "בום חדרה", "בום חיפה", "בום קריות",
+      "בום אשדוד", "בום אשקלון", "בום באר שבע", "בום ירושלים"
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      { id: "p1", category: "תבניות אלומיניום", title: "תבנית אלומיניום מלבנית בינונית (R32)", barcode: "7290011220011", image: createPlaceholderSVG("תבנית מלבנית", "#dbeafe", "#1e3a8a") },
+      { id: "p2", category: "תבניות אלומיניום", title: "תבנית אלומיניום ענקית לתנור / גסטרונום", barcode: "7290011220028", image: createPlaceholderSVG("תבנית ענקית", "#dbeafe", "#1e3a8a") },
+      { id: "p3", category: "תבניות אלומיניום", title: "תבנית אינגליש קייק אלומיניום מארז 10 יח'", barcode: "7290011220035", image: createPlaceholderSVG("אינגליש קייק", "#dbeafe", "#1e3a8a") },
+      { id: "p4", category: "תבניות קשיחות", title: "תבנית קשיחה שחור-זהב מלבנית פרימיום", barcode: "7290011220042", image: createPlaceholderSVG("קשיחה זהב", "#fef3c7", "#78350f") },
+      { id: "p5", category: "תבניות קשיחות", title: "תבנית קשיחה עגולה 28 ס\"מ + מכסה", barcode: "7290011220059", image: createPlaceholderSVG("קשיחה עגולה", "#fef3c7", "#78350f") },
+      { id: "p6", category: "רדידי אלומיניום", title: "רדיד אלומיניום מקצועי 30 ס\"מ (אורך 100 מטר)", barcode: "7290011220066", image: createPlaceholderSVG("רדיד 30 ס\"מ", "#e2e8f0", "#0f172a") },
+      { id: "p7", category: "רדידי אלומיניום", title: "רדיד אלומיניום רחב 45 ס\"מ עבה במיוחד", barcode: "7290011220073", image: createPlaceholderSVG("רדיד 45 ס\"מ", "#e2e8f0", "#0f172a") },
+      { id: "p8", category: "ניילון נצמד", title: "ניילון נצמד 30 ס\"מ באריזת חיתוך נוחה", barcode: "7290011220080", image: createPlaceholderSVG("נצמד 30 ס\"מ", "#dcfce7", "#14532d") },
+      { id: "p9", category: "ניילון נצמד", title: "ניילון נצמד תעשייתי 45 ס\"מ - 300 מטר", barcode: "7290011220097", image: createPlaceholderSVG("נצמד 45 ס\"מ", "#dcfce7", "#14532d") },
+      { id: "p10", category: "שונות", title: "נייר אפייה גיליונות 40x60 (קרטון 500 דף)", barcode: "7290011220103", image: createPlaceholderSVG("נייר אפייה", "#f3e8ff", "#4c1d95") },
+      { id: "p11", category: "שונות", title: "שקיות אשפה עבות 75x90 גליל 25 יח'", barcode: "7290011220110", image: createPlaceholderSVG("שקיות אשפה", "#f3e8ff", "#4c1d95") }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("boom_opal_products")) || [...DEFAULT_PRODUCTS];
+    let branches = JSON.parse(localStorage.getItem("boom_opal_branches")) || [...DEFAULT_BRANCHES];
+    let orderHistory = JSON.parse(localStorage.getItem("boom_opal_history")) || {};
+    let lastMonthlyAlertShown = Number(localStorage.getItem("boom_opal_last_alert")) || 0;
+
+    let activeCategory = CATEGORIES[0];
+    let quantities = {};
+    let uploadedBase64Image = null;
+
+    function setCloudDot(status) {
+      const dot = document.getElementById("cloudStatusDot");
+      if (!dot) return;
+      if (status === "connected") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-xs";
+        dot.title = "מחובר ומסונכרן לענן Firebase";
+      } else if (status === "error") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-red-400";
+        dot.title = "עובד במצב מקומי";
+      }
+    }
+
+    async function syncStateToCloud() {
+      localStorage.setItem("boom_opal_products", JSON.stringify(products));
+      localStorage.setItem("boom_opal_branches", JSON.stringify(branches));
+      localStorage.setItem("boom_opal_history", JSON.stringify(orderHistory));
+      try {
+        await setDoc(CONFIG_DOC_REF, { products, branches, orderHistory, updatedAt: Date.now() });
+        setCloudDot("connected");
+      } catch (err) {
+        console.error("Firestore sync error:", err);
+        setCloudDot("error");
+      }
+    }
+
+    function startCloudListener() {
+      onSnapshot(CONFIG_DOC_REF, (snapshot) => {
+        setCloudDot("connected");
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          if (Array.isArray(data.products)) {
+            products = data.products;
+            localStorage.setItem("boom_opal_products", JSON.stringify(products));
+          }
+          if (Array.isArray(data.branches)) {
+            branches = data.branches;
+            localStorage.setItem("boom_opal_branches", JSON.stringify(branches));
+          }
+          if (data.orderHistory && typeof data.orderHistory === "object") {
+            orderHistory = data.orderHistory;
+            localStorage.setItem("boom_opal_history", JSON.stringify(orderHistory));
+          }
+          renderTabs();
+          renderProducts();
+          checkMonthlyAlertBadge();
+          if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
+            renderAdminProducts();
+            renderAdminBranches();
+            renderGapReport();
+          }
+        } else {
+          syncStateToCloud();
+        }
+      }, (error) => {
+        console.warn("Firestore listener fallback:", error);
+        setCloudDot("error");
+      });
+    }
+
+    function init() {
+      renderTabs();
+      renderProducts();
+      updateTotals();
+      checkMonthlyAlertBadge();
+      startCloudListener();
+
+      document.addEventListener("click", (e) => {
+        const wrapper = document.getElementById("branchFieldWrapper");
+        if (wrapper && !wrapper.contains(e.target)) {
+          document.getElementById("branchSuggestions").classList.add("hidden");
+        }
+      });
+    }
+
+    window.handleBranchInput = function(val) {
+      const box = document.getElementById("branchSuggestions");
+      const query = val.trim();
+      if (query.length < 2) {
+        box.classList.add("hidden");
+        return;
+      }
+      const matches = branches.filter(b => b.toLowerCase().includes(query.toLowerCase()));
+      renderBranchSuggestions(matches, query);
+    };
+
+    window.handleBranchFocus = function() {
+      const val = document.getElementById("branchName").value.trim();
+      if (val.length >= 2) window.handleBranchInput(val);
+    };
+
+    function renderBranchSuggestions(matches, query) {
+      const box = document.getElementById("branchSuggestions");
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-slate-500">לא נמצא סניף תואם ברשימה הקבועה ("${escapeHtml(query)}")</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+      box.innerHTML = matches.map(branch => `
+        <button type="button" onclick="selectBranch('${escapeHtml(branch).replace(/'/g, "\\'")}')"
+          class="w-full text-right px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-indigo-50 active:bg-indigo-100 flex items-center justify-between transition">
+          <span>${escapeHtml(branch)}</span>
+          <span class="text-[11px] text-indigo-600 font-bold">בחר</span>
+        </button>
+      `).join("");
+      box.classList.remove("hidden");
+    }
+
+    window.selectBranch = function(branchName) {
+      document.getElementById("branchName").value = branchName;
+      document.getElementById("branchSuggestions").classList.add("hidden");
+    };
+
+    function renderTabs() {
+      const container = document.getElementById("tabsContainer");
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = cat === activeCategory;
+        const catCount = products.filter(p => p.category === cat).reduce((sum, p) => sum + (quantities[p.id] > 0 ? 1 : 0), 0);
+        return `
+          <button onclick="selectCategory('${cat}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${
+              isActive ? "bg-indigo-900 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }">
+            <span>${cat}</span>
+            ${catCount > 0 ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full font-extrabold ${isActive ? 'bg-amber-400 text-indigo-950' : 'bg-indigo-600 text-white'}">${catCount}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.selectCategory = function(cat) {
+      activeCategory = cat;
+      document.getElementById("currentCategoryTitle").textContent = cat;
+      renderTabs();
+      renderProducts();
+    };
+
+    function renderProducts() {
+      const list = document.getElementById("productsList");
+      const filtered = products.filter(p => p.category === activeCategory);
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-dashed border-slate-300">
+            <p class="font-bold text-sm">אין כרגע פריטים בלשונית "${activeCategory}"</p>
+            <p class="text-xs mt-1">ניתן להוסיף פריטים דרך כפתור הניהול בפינה העליונה</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(prod => {
+        const qty = quantities[prod.id] || 0;
+        const isSelected = qty > 0;
+        return `
+          <div class="bg-white rounded-2xl p-3 shadow-sm border transition-all flex items-center gap-3 ${
+            isSelected ? "border-indigo-500 ring-1 ring-indigo-500/30 bg-indigo-50/20" : "border-slate-200/80"
+          }">
+            <div onclick="openImageModal('${prod.id}')" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 cursor-pointer relative group">
+              <img src="${prod.image}" alt="${escapeHtml(prod.title)}" class="w-full h-full object-cover" />
+              <span class="absolute bottom-1 right-1 bg-black/50 text-white text-[9px] px-1 rounded opacity-80">הגדל</span>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <h3 class="font-bold text-sm sm:text-base text-slate-800 leading-snug line-clamp-2">${escapeHtml(prod.title)}</h3>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200">
+                  ברקוד: ${escapeHtml(prod.barcode)}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200 shrink-0">
+              <button type="button" onclick="changeQty('${prod.id}', -1)"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white text-slate-700 hover:bg-red-50 hover:text-red-600 active:scale-90 font-extrabold text-xl shadow-xs flex items-center justify-center transition">−</button>
+
+              <input type="number" inputmode="numeric" min="0" value="${qty}"
+                onfocus="this.select()"
+                onchange="setQtyManual('${prod.id}', this.value)"
+                onkeyup="if(event.key==='Enter') this.blur()"
+                aria-label="כמות עבור ${escapeHtml(prod.title)}"
+                class="w-12 sm:w-14 text-center bg-transparent font-extrabold text-base sm:text-lg text-indigo-950 focus:outline-none focus:bg-white focus:rounded-lg py-1" />
+
+              <button type="button" onclick="changeQty('${prod.id}', 1)"
+                class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-indigo-900 text-white hover:bg-indigo-800 active:scale-90 font-extrabold text-xl shadow-xs flex items-center justify-center transition">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.changeQty = function(id, delta) {
+      const current = quantities[id] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) delete quantities[id];
+      else quantities[id] = next;
+      renderProducts();
+      renderTabs();
+      updateTotals();
+    };
+
+    window.setQtyManual = function(id, rawValue) {
+      const parsed = parseInt(rawValue, 10);
+      if (isNaN(parsed) || parsed <= 0) delete quantities[id];
+      else quantities[id] = parsed;
+      renderProducts();
+      renderTabs();
+      updateTotals();
+    };
+
+    window.resetQuantities = function() {
+      quantities = {};
+      renderProducts();
+      renderTabs();
+      updateTotals();
+      showToast("הכמויות אופסו");
+    };
+
+    function updateTotals() {
+      const entries = Object.values(quantities).filter(q => q > 0);
+      const totalLines = entries.length;
+      const totalUnits = entries.reduce((a, b) => a + b, 0);
+      document.getElementById("totalItemsBadge").textContent = totalLines;
+      document.getElementById("totalUnitsBadge").textContent = totalUnits;
+      const resetBtn = document.getElementById("resetBtn");
+      if (totalLines > 0) resetBtn.classList.remove("hidden");
+      else resetBtn.classList.add("hidden");
+    }
+
+    function getMissingProductsForBranch(branchName, excludeCurrentCart = false) {
+      const now = Date.now();
+      const branchHist = orderHistory[branchName] || {};
+      return products.filter(prod => {
+        if (excludeCurrentCart && (quantities[prod.id] || 0) > 0) return false;
+        const lastOrdered = branchHist[prod.id];
+        if (!lastOrdered) return true;
+        return (now - lastOrdered) >= THIRTY_DAYS_MS;
+      });
+    }
+
+    window.initiateOrderSubmit = function() {
+      const branch = document.getElementById("branchName").value.trim();
+      const orderer = document.getElementById("ordererName").value.trim();
+      if (!branch) {
+        showToast("נא לבחור או להזין שם סניף");
+        document.getElementById("branchName").focus();
+        return;
+      }
+      if (!orderer) {
+        showToast("נא להזין את שם המזמין");
+        document.getElementById("ordererName").focus();
+        return;
+      }
+      const selectedItems = products.filter(p => (quantities[p.id] || 0) > 0);
+      if (selectedItems.length === 0) {
+        showToast("לא נבחרו פריטים להזמנה");
+        return;
+      }
+      const missingItems = getMissingProductsForBranch(branch, true);
+      if (missingItems.length > 0) openUpsellModal(missingItems);
+      else window.finalizeOrderSubmit();
+    };
+
+    function openUpsellModal(missingItems) {
+      const grid = document.getElementById("upsellGrid");
+      grid.innerHTML = missingItems.map(prod => {
+        const currentQty = quantities[prod.id] || 0;
+        return `
+          <div class="bg-slate-50 border ${currentQty > 0 ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/30' : 'border-slate-200'} rounded-2xl p-2.5 flex flex-col justify-between text-center transition">
+            <div>
+              <div class="w-full aspect-square rounded-xl bg-white border border-slate-100 overflow-hidden mb-2 flex items-center justify-center">
+                <img src="${prod.image}" alt="${escapeHtml(prod.title)}" class="w-full h-full object-cover" />
+              </div>
+              <p class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug mb-2">${escapeHtml(prod.title)}</p>
+            </div>
+            ${currentQty > 0 ? `
+              <div class="flex items-center justify-between bg-emerald-600 text-white rounded-xl px-2 py-1.5 text-xs font-extrabold">
+                <button type="button" onclick="adjustUpsellQty('${prod.id}', -1)" class="w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center">−</button>
+                <span>נוסף: ${currentQty}</span>
+                <button type="button" onclick="adjustUpsellQty('${prod.id}', 1)" class="w-6 h-6 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center">+</button>
+              </div>
+            ` : `
+              <button type="button" onclick="adjustUpsellQty('${prod.id}', 1)"
+                class="w-full py-2 px-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 active:scale-95 text-white text-xs font-bold transition shadow-xs">
+                + הוסף להזמנה
+              </button>
+            `}
+          </div>
+        `;
+      }).join("");
+      document.getElementById("upsellModal").classList.remove("hidden");
+    }
+
+    window.adjustUpsellQty = function(prodId, delta) {
+      window.changeQty(prodId, delta);
+      const branch = document.getElementById("branchName").value.trim();
+      const missingItems = getMissingProductsForBranch(branch, false).filter(p => {
+        const lastOrdered = (orderHistory[branch] || {})[p.id];
+        return !lastOrdered || (Date.now() - lastOrdered) >= THIRTY_DAYS_MS;
+      });
+      openUpsellModal(missingItems);
+    };
+
+    window.closeUpsellModal = function() {
+      document.getElementById("upsellModal").classList.add("hidden");
+    };
+
+    window.finalizeOrderSubmit = async function() {
+      window.closeUpsellModal();
+      const branch = document.getElementById("branchName").value.trim();
+      const orderer = document.getElementById("ordererName").value.trim();
+      const deliveryDate = document.getElementById("deliveryDate").value;
+      const notes = document.getElementById("orderNotes").value.trim();
+
+      const selectedItems = products.filter(p => (quantities[p.id] || 0) > 0);
+      if (selectedItems.length === 0) {
+        showToast("לא נבחרו פריטים להזמנה");
+        return;
+      }
+
+      if (!orderHistory[branch]) orderHistory[branch] = {};
+      const now = Date.now();
+      selectedItems.forEach(item => { orderHistory[branch][item.id] = now; });
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+
+      const formattedDelivery = deliveryDate ? formatDateIL(deliveryDate) : "לפי יום החלוקה הקבוע";
+      const orderTimestamp = new Date().toLocaleDateString("he-IL");
+
+      try {
+        const wsData = [
+          ["מגוון בום אופל - טופס הזמנת סניף"],
+          ["תאריך הזמנה:", orderTimestamp],
+          ["שם הסניף:", branch],
+          ["שם המזמין:", orderer],
+          ["מועד אספקה מבוקש:", formattedDelivery],
+          ["הערות:", notes || "ללא"],
+          [],
+          ["קטגוריה", "ברקוד", "תיאור פריט", "כמות"]
+        ];
+        selectedItems.forEach(item => {
+          wsData.push([item.category, item.barcode, item.title, quantities[item.id]]);
+        });
+        const totalUnits = selectedItems.reduce((sum, item) => sum + quantities[item.id], 0);
+        wsData.push([]);
+        wsData.push(["", "", "סה\"כ יחידות / קרטונים:", totalUnits]);
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 42 }, { wch: 12 }];
+        if (!wb.Workbook) wb.Workbook = {};
+        if (!wb.Workbook.Views) wb.Workbook.Views = [];
+        wb.Workbook.Views[0] = { RTL: true };
+
+        XLSX.utils.book_append_sheet(wb, ws, "הזמנת מגוון");
+        const safeBranch = branch.replace(/[^א-תa-zA-Z0-9_-]/g, "_");
+        XLSX.writeFile(wb, `הזמנת_בום_${safeBranch}_${orderTimestamp.replace(/\./g, "-")}.xlsx`);
+      } catch (err) {
+        console.error("Excel export error:", err);
+      }
+
+      let msg = `*הזמנה חדשה - מגוון בום אופל*\n`;
+      msg += `📍 *סניף:* ${branch}\n`;
+      msg += `👤 *מזמין:* ${orderer}\n`;
+      msg += `🚚 *מועד אספקה מבוקש:* ${formattedDelivery}\n`;
+      if (notes) msg += `📝 *הערות:* ${notes}\n`;
+      msg += `\n*פירוט המגוון שהוזמן:*\n`;
+      selectedItems.forEach((item, idx) => {
+        msg += `${idx + 1}. ${item.title} (ברקוד: ${item.barcode}) — *כמות: ${quantities[item.id]}*\n`;
+      });
+      const totalUnits = selectedItems.reduce((sum, item) => sum + quantities[item.id], 0);
+      msg += `\n📦 *סה"כ שורות:* ${selectedItems.length} | *סה"כ כמות:* ${totalUnits}`;
+      msg += `\n\n_(קובץ האקסל של ההזמנה ירד למכשיר - ניתן לצרף אותו כאן)_`;
+
+      const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      showToast("קובץ האקסל ירד! מעביר לוואטסאפ...");
+      setTimeout(() => { window.open(waUrl, "_blank"); }, 600);
+    };
+
+    function getAllBranchesGapData() {
+      return branches.map(branch => {
+        const missing = getMissingProductsForBranch(branch, false);
+        return { branch, missingCount: missing.length, missingProducts: missing };
+      }).filter(item => item.missingCount > 0);
+    }
+
+    function checkMonthlyAlertBadge() {
+      const gaps = getAllBranchesGapData();
+      const dot = document.getElementById("adminAlertDot");
+      const badge = document.getElementById("reportTabBadge");
+      if (badge) badge.textContent = gaps.length;
+      if (gaps.length > 0) dot.classList.remove("hidden");
+      else dot.classList.add("hidden");
+    }
+
+    function maybeShowMonthlyPopup() {
+      const gaps = getAllBranchesGapData();
+      if (gaps.length === 0) return;
+      const now = Date.now();
+      if (now - lastMonthlyAlertShown >= THIRTY_DAYS_MS) {
+        const totalMissingInstances = gaps.reduce((s, g) => s + g.missingCount, 0);
+        document.getElementById("monthlyAlertSummary").innerHTML = `
+          <p class="font-bold text-slate-900">נמצאו ${gaps.length} סניפים עם פריטים שלא הוזמנו מעל חודש:</p>
+          <p class="text-xs text-slate-600">סה"כ <strong>${totalMissingInstances}</strong> חוסרי מגוון פתוחים לטיפול.</p>
+          <p class="text-xs text-slate-500 mt-1">סניפים בולטים: ${gaps.slice(0, 3).map(g => g.branch).join(", ")}${gaps.length > 3 ? " ועוד..." : ""}</p>
+        `;
+        document.getElementById("monthlyAlertModal").classList.remove("hidden");
+        lastMonthlyAlertShown = now;
+        localStorage.setItem("boom_opal_last_alert", String(now));
+      }
+    }
+
+    window.closeMonthlyAlert = function() {
+      document.getElementById("monthlyAlertModal").classList.add("hidden");
+    };
+
+    function renderGapReport() {
+      const container = document.getElementById("gapReportContainer");
+      const gaps = getAllBranchesGapData();
+      document.getElementById("reportTabBadge").textContent = gaps.length;
+      if (gaps.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><p class="text-base font-extrabold text-emerald-700">כל הסניפים הזמינו את כל המגוון ב-30 הימים האחרונים!</p></div>`;
+        return;
+      }
+      container.innerHTML = gaps.map(g => {
+        const branchHist = orderHistory[g.branch] || {};
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${escapeHtml(g.branch)}</h4>
+              </div>
+              <span class="bg-red-50 text-red-700 border border-red-200 text-xs font-extrabold px-2.5 py-0.5 rounded-full">${g.missingCount} פריטים חסרים</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${g.missingProducts.map(p => {
+                const lastTs = branchHist[p.id];
+                const statusText = lastTs
+                  ? `הוזמן לאחרונה: ${new Date(lastTs).toLocaleDateString("he-IL")} (לפני ${Math.floor((Date.now() - lastTs) / (24*60*60*1000))} יום)`
+                  : "טרם הוזמן בסניף זה";
+                return `
+                  <div class="flex items-center gap-2.5 bg-slate-50 p-2 rounded-xl border border-slate-100">
+                    <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover border bg-white shrink-0" />
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(p.title)}</p>
+                      <p class="text-[11px] text-amber-700 font-medium">${statusText}</p>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.exportMonthlyGapReport = function(sendWhatsapp = false) {
+      const gaps = getAllBranchesGapData();
+      if (gaps.length === 0) {
+        showToast("אין חוסרים לייצוא כרגע");
+        return;
+      }
+      const todayStr = new Date().toLocaleDateString("he-IL");
+      const wsData = [
+        ["מגוון בום אופל - דוח מעקב פריטים שלא הוזמנו (30+ יום)"],
+        ["תאריך הפקת דוח:", todayStr],
+        [],
+        ["שם הסניף", "קטגוריה", "ברקוד", "תיאור פריט", "סטטוס הזמנה אחרונה"]
+      ];
+      gaps.forEach(g => {
+        const branchHist = orderHistory[g.branch] || {};
+        g.missingProducts.forEach(p => {
+          const lastTs = branchHist[p.id];
+          const status = lastTs
+            ? `לפני ${Math.floor((Date.now() - lastTs) / (24*60*60*1000))} יום (${new Date(lastTs).toLocaleDateString("he-IL")})`
+            : "טרם הוזמן כלל";
+          wsData.push([g.branch, p.category, p.barcode, p.title, status]);
+        });
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws["!cols"] = [{ wch: 22 }, { wch: 20 }, { wch: 16 }, { wch: 38 }, { wch: 26 }];
+      if (!wb.Workbook) wb.Workbook = {};
+      if (!wb.Workbook.Views) wb.Workbook.Views = [];
+      wb.Workbook.Views[0] = { RTL: true };
+
+      XLSX.utils.book_append_sheet(wb, ws, "דוח חוסרים חודשי");
+      XLSX.writeFile(wb, `דוח_מעקב_מגוון_בום_${todayStr.replace(/\./g, "-")}.xlsx`);
+
+      if (sendWhatsapp) {
+        let msg = `*דוח מעקב מגוון חודשי (30+ יום) - בום אופל*\n📅 תאריך דוח: ${todayStr}\n\n`;
+        gaps.forEach(g => {
+          msg += `📍 *${g.branch}* (${g.missingCount} פריטים חסרים):\n   • ${g.missingProducts.map(p => p.title).join(", ")}\n`;
+        });
+        msg += `\n_(קובץ האקסל המלא ירד למכשיר)_`;
+        const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+        showToast("דוח האקסל ירד! פותח וואטסאפ...");
+        setTimeout(() => window.open(waUrl, "_blank"), 600);
+      }
+    };
+
+    window.openImageModal = function(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById("modalImg").src = prod.image;
+      document.getElementById("modalTitle").textContent = prod.title;
+      document.getElementById("modalBarcode").textContent = "ברקוד: " + prod.barcode + " | " + prod.category;
+      document.getElementById("imageModal").classList.remove("hidden");
+    };
+
+    window.closeImageModal = function() {
+      document.getElementById("imageModal").classList.add("hidden");
+    };
+
+    window.openAdminAuth = function() {
+      document.getElementById("adminPasswordInput").value = "";
+      document.getElementById("authErrorMsg").classList.add("hidden");
+      document.getElementById("adminAuthModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
+    };
+
+    window.closeAdminAuth = function() {
+      document.getElementById("adminAuthModal").classList.add("hidden");
+    };
+
+    window.verifyAdminPassword = function() {
+      const val = document.getElementById("adminPasswordInput").value.trim();
+      if (val === ADMIN_PASS) {
+        window.closeAdminAuth();
+        openAdminPanel();
+      } else {
+        document.getElementById("authErrorMsg").classList.remove("hidden");
+      }
+    };
+
+    function openAdminPanel() {
+      renderAdminProducts();
+      renderAdminBranches();
+      renderGapReport();
+      window.switchAdminTab("products");
+      document.getElementById("adminPanelModal").classList.remove("hidden");
+      maybeShowMonthlyPopup();
+    }
+
+    window.closeAdminPanel = function() {
+      document.getElementById("adminPanelModal").classList.add("hidden");
+      renderTabs();
+      renderProducts();
+    };
+
+    window.switchAdminTab = function(tab) {
+      const tabs = {
+        products: { btn: "adminTabProductsBtn", sec: "adminProductsSection" },
+        branches: { btn: "adminTabBranchesBtn", sec: "adminBranchesSection" },
+        report:   { btn: "adminTabReportBtn",   sec: "adminReportSection" }
+      };
+      Object.keys(tabs).forEach(key => {
+        const isCurrent = key === tab;
+        const btnEl = document.getElementById(tabs[key].btn);
+        const secEl = document.getElementById(tabs[key].sec);
+        if (isCurrent) {
+          btnEl.classList.add("border-indigo-900", "text-indigo-900", "font-extrabold");
+          btnEl.classList.remove("border-transparent", "text-slate-500", "font-bold");
+          secEl.classList.remove("hidden");
+        } else {
+          btnEl.classList.remove("border-indigo-900", "text-indigo-900", "font-extrabold");
+          btnEl.classList.add("border-transparent", "text-slate-500", "font-bold");
+          secEl.classList.add("hidden");
+        }
+      });
+      if (tab === "report") renderGapReport();
+    };
+
+    window.previewNewImage = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 320;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+          } else {
+            if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          uploadedBase64Image = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("newImgPreview").src = uploadedBase64Image;
+          document.getElementById("newImgPreviewWrap").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addNewProduct = async function() {
+      const title = document.getElementById("newProdTitle").value.trim();
+      const barcode = document.getElementById("newProdBarcode").value.trim();
+      const category = document.getElementById("newProdCategory").value;
+      if (!title || !barcode) {
+        showToast("נא למלא תיאור פריט וברקוד");
+        return;
+      }
+      const newProduct = {
+        id: "p_" + Date.now(),
+        category,
+        title,
+        barcode,
+        image: uploadedBase64Image || createPlaceholderSVG(title.slice(0, 12), "#e0e7ff", "#1e1b4b")
+      };
+      products.unshift(newProduct);
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      document.getElementById("newProdTitle").value = "";
+      document.getElementById("newProdBarcode").value = "";
+      document.getElementById("newProdImageFile").value = "";
+      document.getElementById("newImgPreviewWrap").classList.add("hidden");
+      uploadedBase64Image = null;
+      renderAdminProducts();
+      showToast("הפריט נוסף ונשמר בענן!");
+    };
+
+    window.deleteProduct = async function(id) {
+      products = products.filter(p => p.id !== id);
+      delete quantities[id];
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      renderAdminProducts();
+      updateTotals();
+      showToast("הפריט הוסר מהמגוון");
+    };
+
+    window.restoreDefaultDemo = async function() {
+      products = [...DEFAULT_PRODUCTS];
+      branches = [...DEFAULT_BRANCHES];
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      renderAdminProducts();
+      renderAdminBranches();
+      renderGapReport();
+      showToast("נתוני הדוגמה נשמרו בענן");
+    };
+
+    function renderAdminProducts() {
+      document.getElementById("adminProductsCount").textContent = products.length;
+      const list = document.getElementById("adminProductsList");
+      if (products.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">הרשימה ריקה</p>`;
+        return;
+      }
+      list.innerHTML = products.map(p => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover border bg-slate-50 shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(p.title)}</p>
+              <p class="text-xs text-slate-500">ברקוד: ${escapeHtml(p.barcode)} • <span class="text-indigo-700 font-semibold">${p.category}</span></p>
+            </div>
+          </div>
+          <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold shrink-0">מחק</button>
+        </div>
+      `).join("");
+    }
+
+    window.addNewBranch = async function() {
+      const input = document.getElementById("newBranchNameInput");
+      const name = input.value.trim();
+      if (!name) { showToast("נא להזין שם סניף"); return; }
+      if (branches.some(b => b.toLowerCase() === name.toLowerCase())) { showToast("סניף זה כבר קיים ברשימה"); return; }
+      branches.unshift(name);
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      input.value = "";
+      renderAdminBranches();
+      showToast(`סניף "${name}" נשמר בענן`);
+    };
+
+    window.deleteBranch = async function(index) {
+      const removed = branches[index];
+      branches.splice(index, 1);
+      await syncStateToCloud();
+      checkMonthlyAlertBadge();
+      renderAdminBranches();
+      showToast(`הסניף "${removed}" הוסר`);
+    };
+
+    function renderAdminBranches() {
+      document.getElementById("adminBranchesCount").textContent = branches.length;
+      const list = document.getElementById("adminBranchesList");
+      if (branches.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">אין סניפים רשומים</p>`;
+        return;
+      }
+      list.innerHTML = branches.map((branch, idx) => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-800 font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+            <span class="font-bold text-sm text-slate-800">${escapeHtml(branch)}</span>
+          </div>
+          <button onclick="deleteBranch(${idx})" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
+        </div>
+      `).join("");
+    }
+
+    function formatDateIL(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = text;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.classList.add("hidden"); }, 2800);
+    }
+
+    init();
+  </script>
+</body>
+</html>
