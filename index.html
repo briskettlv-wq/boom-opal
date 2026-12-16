@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>מגוון בום אופל - הזמנת מגוון לסניפים</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) לייצוא קובץ אקסל אמיתי -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- גופן עברי נקי וברור -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="pb-28 text-slate-800 select-none">
+
+  <!-- כותרת עליונה (Header) -->
+  <header class="bg-gradient-to-l from-indigo-950 via-blue-900 to-indigo-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center font-extrabold text-xl shadow-inner">
+          ב
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none text-white">מגוון בום אופל</h1>
+            <span id="cloudStatusDot" title="מתחבר לענן..." class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          </div>
+          <p class="text-xs text-blue-200 mt-0.5">הזמנת מגוון סניפים • אלגנטי</p>
+        </div>
+      </div>
+
+      <!-- כפתור כניסה לממשק ניהול -->
+      <button onclick="openAdminAuth()" title="ממשק ניהול" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white flex items-center gap-1.5 text-xs font-medium relative">
+        <span id="adminAlertDot" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 border-2 border-indigo-950 rounded-full animate-pulse"></span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">ניהול</span>
+      </button>
+    </div>
+
+    <!-- סרגל 5 הלשוניות -->
+    <div class="bg-white text-slate-700 border-b border-slate-200 shadow-sm">
+      <div id="tabsContainer" class="max-w-3xl mx-auto flex overflow-x-auto no-scrollbar px-2 py-1.5 gap-1.5">
+        <!-- הלשוניות ירונדרו כאן דינמית -->
+      </div>
+    </div>
+  </header>
+
+  <!-- תוכן ראשי -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- פרטי הסניף והמזמין -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- בחירת/חיפוש סניף קבוע -->
+        <div class="relative" id="branchFieldWrapper">
+          <label class="block text-xs font-bold text-slate-500 mb-1">שם הסניף <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <input type="text" id="branchName" autocomplete="off"
+              oninput="handleBranchInput(this.value)"
+              onfocus="handleBranchFocus()"
+              placeholder="הקלד 2 אותיות לחיפוש סניף..."
+              class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent bg-slate-50 focus:bg-white transition" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <!-- תפריט השלמה אוטומטית לסניפים -->
+          <div id="branchSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">שם המזמין <span class="text-red-500">*</span></label>
+          <input type="text" id="ordererName" placeholder="שם מלא של מבצע ההזמנה"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent bg-slate-50 focus:bg-white transition" />
+        </div>
+      </div>
+    </section>
+
+    <!-- כותרת קטגוריה נוכחית וסיכום מהיר -->
+    <div class="flex items-center justify-between px-1">
+      <h2 id="currentCategoryTitle" class="text-lg font-extrabold text-slate-800">תבניות אלומיניום</h2>
+      <button onclick="resetQuantities()" id="resetBtn" class="hidden text-xs text-red-600 hover:text-red-700 font-semibold underline">
+        איפוס כמויות
+      </button>
+    </div>
+
+    <!-- רשימת המוצרים -->
+    <section id="productsList" class="space-y-2.5">
+      <!-- כרטיסי מוצרים ירונדרו כאן -->
+    </section>
+
+    <!-- תחתית הטופס: מועד אספקה מבוקש והערות -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3 mt-6">
+      <h3 class="text-sm font-extrabold text-slate-700 border-b border-slate-100 pb-2">פרטי אספקה והערות להזמנה</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">מועד אספקה מבוקש (אופציונלי)</label>
+          <input type="date" id="deliveryDate"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white transition" />
+          <p class="text-[11px] text-slate-500 mt-1 leading-snug">
+            נשתדל לעמוד בלוח הזמנים כמיטב יכולתנו בהתאם לימי החלוקה באזורך.
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">הערות להזמנה</label>
+          <input type="text" id="orderNotes" placeholder="הערות מיוחדות למשלוח / פריקה..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 bg-slate-50 focus:bg-white transition" />
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- סרגל שליחה תחתון צף -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-30">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex flex-col">
+        <span class="text-xs text-slate-500 font-medium">סה"כ פריטים שנבחרו</span>
+        <div class="flex items-baseline gap-1.5">
+          <span id="totalItemsBadge" class="text-xl font-extrabold text-indigo-900">0</span>
+          <span class="text-xs text-slate-500">שורות (<span id="totalUnitsBadge">0</span> יח'/קרט')</span>
+        </div>
+      </div>
+
+      <button onclick="initiateOrderSubmit()"
+        class="flex-1 max-w-xs bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold py-3 px-5 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition text-sm sm:text-base">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span>שלח הזמנה בוואטסאפ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- מודל תזכורת ויזואלית לפני שליחה (פריטים שלא הוזמנו מעל 30 יום) -->
+  <div id="upsellModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1">תזכורת למגוון הסניף</span>
+          <h3 class="text-lg font-extrabold text-slate-900 leading-tight">רגע לפני שמשדרים — פריטים שחסרים אצלך לאחרונה</h3>
+          <p class="text-xs text-slate-500 mt-0.5">הסניף לא הזמין את הפריטים הבאים מעל 30 יום. לחץ להוספה מהירה:</p>
+        </div>
+        <button onclick="closeUpsellModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 text-lg font-bold">✕</button>
+      </div>
+
+      <!-- גלריית תמונות גדולות -->
+      <div id="upsellGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto py-1 px-0.5 flex-1">
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+        <button onclick="finalizeOrderSubmit()"
+          class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>אשר ושדר הזמנה עכשיו</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+        <button onclick="closeUpsellModal()"
+          class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition">
+          חזרה לעריכה
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודל התראה חודשית אוטומטית בכניסה לניהול -->
+  <div id="monthlyAlertModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-amber-500">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+          🔔
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">התראת מעקב מגוון חודשית</h3>
+          <p class="text-xs text-slate-500">בדיקת סניפים שלא הזמינו פריטים מעל 30 יום</p>
+        </div>
+      </div>
+
+      <div id="monthlyAlertSummary" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 text-sm text-slate-700 space-y-1">
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button onclick="exportMonthlyGapReport(true); closeMonthlyAlert();"
+          class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2">
+          <span>הורד דוח חוסרים (Excel) ושלח לוואטסאפ</span>
+        </button>
+        <button onclick="closeMonthlyAlert(); switchAdminTab('report');"
+          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs">
+          צפה בפירוט המלא במסך הניהול
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודל הגדלת תמונה -->
+  <div id="imageModal" onclick="closeImageModal()" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="relative bg-slate-100 flex items-center justify-center p-4">
+        <img id="modalImg" src="" alt="" class="max-h-80 object-contain rounded-lg" />
+        <button onclick="closeImageModal()" class="absolute top-3 left-3 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-4 text-center">
+        <h4 id="modalTitle" class="font-bold text-lg text-slate-800"></h4>
+        <p id="modalBarcode" class="text-sm text-slate-500 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- מודל סיסמת מנהל -->
+  <div id="adminAuthModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
+      <div class="text-center">
+        <h3 class="text-lg font-extrabold text-slate-800">כניסת מנהל מערכת</h3>
+        <p class="text-xs text-slate-500 mt-1">הזן קוד גישה לניהול מגוון, סניפים ודוחות</p>
+      </div>
+      <input type="password" id="adminPasswordInput" inputmode="numeric" placeholder="הזן סיסמה..."
+        onkeydown="if(event.key==='Enter') verifyAdminPassword()"
+        class="w-full text-center text-lg tracking-widest font-bold border border-slate-300 rounded-xl py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+      <p id="authErrorMsg" class="text-xs text-red-600 text-center hidden font-semibold">סיסמה שגויה, נסה שוב</p>
+      <div class="flex gap-2">
+        <button onclick="closeAdminAuth()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">ביטול</button>
+        <button onclick="verifyAdminPassword()" class="flex-1 py-2.5 rounded-xl bg-indigo-900 text-white font-bold text-sm">כניסה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- מסך ניהול מלא (אדמין) -->
+  <div id="adminPanelModal" class="fixed inset-0 bg-slate-100 z-50 hidden overflow-y-auto">
+    <div class="bg-indigo-950 text-white sticky top-0 z-10 px-4 py-3.5 shadow-md">
+      <div class="max-w-3xl mx-auto flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold">ניהול מערכת - מגוון בום אופל</h2>
+          <p class="text-xs text-indigo-200">מוצרים, סניפים קבועים ומעקב חוסרים חודשי (מסונכרן לענן)</p>
+        </div>
+        <button onclick="closeAdminPanel()" class="bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-sm font-bold">
+          חזרה להזמנה ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- לשוניות ניהול פנימיות -->
+    <div class="bg-white border-b border-slate-200 sticky top-[62px] z-10">
+      <div class="max-w-3xl mx-auto flex px-4 pt-2 gap-2 overflow-x-auto no-scrollbar">
+        <button id="adminTabProductsBtn" onclick="switchAdminTab('products')"
+          class="px-4 py-2.5 text-sm font-extrabold border-b-2 border-indigo-900 text-indigo-900 whitespace-nowrap transition">
+          ניהול מוצרים (<span id="adminProductsCount">0</span>)
+        </button>
+        <button id="adminTabBranchesBtn" onclick="switchAdminTab('branches')"
+          class="px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
+          רשימת סניפים (<span id="adminBranchesCount">0</span>)
+        </button>
+        <button id="adminTabReportBtn" onclick="switchAdminTab('report')"
+          class="px-4 py-2.5 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>מעקב 30 יום</span>
+          <span id="reportTabBadge" class="bg-red-100 text-red-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto p-4 space-y-6 pb-16">
+      
+      <!-- א. לשונית ניהול מוצרים -->
+      <div id="adminProductsSection" class="space-y-6">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">הוספת פריט חדש למגוון</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">תיאור הפריט <span class="text-red-500">*</span></label>
+              <input type="text" id="newProdTitle" placeholder="לדוגמה: תבנית אלומיניום מלבנית בינונית"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ברקוד <span class="text-red-500">*</span></label>
+              <input type="text" id="newProdBarcode" placeholder="לדוגמה: 7290012345678"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">לשונית / קטגוריה</label>
+              <select id="newProdCategory"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <option value="תבניות אלומיניום">1. תבניות אלומיניום</option>
+                <option value="תבניות קשיחות">2. תבניות קשיחות</option>
+                <option value="רדידי אלומיניום">3. רדידי אלומיניום</option>
+                <option value="ניילון נצמד">4. ניילון נצמד</option>
+                <option value="שונות">5. שונות</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">תמונת מוצר (מהמכשיר)</label>
+              <input type="file" id="newProdImageFile" accept="image/*" onchange="previewNewImage(event)"
+                class="w-full text-xs text-slate-500 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            </div>
+          </div>
+
+          <div id="newImgPreviewWrap" class="hidden flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <img id="newImgPreview" src="" class="w-14 h-14 object-cover rounded-lg border bg-white" />
+            <span class="text-xs text-slate-60
