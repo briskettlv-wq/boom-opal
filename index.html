@@ -286,8 +286,12 @@
     <div class="max-w-3xl mx-auto p-4 space-y-6 pb-16">
       
       <div id="adminProductsSection" class="space-y-6">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-          <h3 class="font-extrabold text-base text-slate-800 border-b pb-2">הוספת פריט חדש למגוון</h3>
+        <div id="productFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 id="productFormHeading" class="font-extrabold text-base text-slate-800">הוספת פריט חדש למגוון</h3>
+            <button id="cancelEditBtn" onclick="cancelEditProduct()" class="hidden text-xs font-bold text-slate-500 hover:text-slate-700 underline">ביטול עריכה</button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">תיאור הפריט <span class="text-red-500">*</span></label>
@@ -301,7 +305,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">לשונית / קטגוריה</label>
               <select id="newProdCategory"
@@ -314,9 +318,14 @@
               </select>
             </div>
             <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">מומלץ (מארזים בקרטון)</label>
+              <input type="number" id="newProdCartonQty" min="1" inputmode="numeric" placeholder="לדוגמה: 12"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            </div>
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">תמונת מוצר (מהמכשיר)</label>
               <input type="file" id="newProdImageFile" accept="image/*" onchange="previewNewImage(event)"
-                class="w-full text-xs text-slate-500 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+                class="w-full text-xs text-slate-500 file:ml-2 file:py-2 file:px-2.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
             </div>
           </div>
 
@@ -330,7 +339,7 @@
             <span class="text-xs text-slate-600 font-medium">תצוגה מקדימה של התמונה שתתווסף לענן</span>
           </div>
 
-          <button onclick="addNewProduct()"
+          <button id="saveProductBtn" onclick="addNewProduct()"
             class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl text-sm shadow transition">
             + הוסף פריט לרשימת המגוון
           </button>
@@ -341,7 +350,7 @@
             <h3 class="font-extrabold text-base text-slate-800">פריטים קיימים במגוון</h3>
             <button onclick="restoreDefaultDemo()" class="text-xs text-indigo-600 underline font-semibold">אתחל נתוני דוגמה</button>
           </div>
-          <p class="text-[11px] text-slate-500">לחץ על הכוכב (★) ליד כל פריט כדי לסמן/לבטל אותו כחדש או מומלץ.</p>
+          <p class="text-[11px] text-slate-500">לחץ על ✎ לעריכת פריט, או על ★ לסימון/ביטול כמוצר חדש או מומלץ.</p>
           <div id="adminProductsList" class="divide-y divide-slate-100"></div>
         </div>
       </div>
@@ -443,17 +452,17 @@
     ];
 
     const DEFAULT_PRODUCTS = [
-      { id: "p1", category: "תבניות אלומיניום", title: "תבנית אלומיניום מלבנית בינונית (R32)", barcode: "7290011220011", image: createPlaceholderSVG("תבנית מלבנית", "#dbeafe", "#1e3a8a"), featured: false },
-      { id: "p2", category: "תבניות אלומיניום", title: "תבנית אלומיניום ענקית לתנור / גסטרונום", barcode: "7290011220028", image: createPlaceholderSVG("תבנית ענקית", "#dbeafe", "#1e3a8a"), featured: false },
-      { id: "p3", category: "תבניות אלומיניום", title: "תבנית אינגליש קייק אלומיניום מארז 10 יח'", barcode: "7290011220035", image: createPlaceholderSVG("אינגליש קייק", "#dbeafe", "#1e3a8a"), featured: false },
-      { id: "p4", category: "תבניות קשיחות", title: "תבנית קשיחה שחור-זהב מלבנית פרימיום", barcode: "7290011220042", image: createPlaceholderSVG("קשיחה זהב", "#fef3c7", "#78350f"), featured: false },
-      { id: "p5", category: "תבניות קשיחות", title: "תבנית קשיחה עגולה 28 ס\"מ + מכסה", barcode: "7290011220059", image: createPlaceholderSVG("קשיחה עגולה", "#fef3c7", "#78350f"), featured: false },
-      { id: "p6", category: "רדידי אלומיניום", title: "רדיד אלומיניום מקצועי 30 ס\"מ (אורך 100 מטר)", barcode: "7290011220066", image: createPlaceholderSVG("רדיד 30 ס\"מ", "#e2e8f0", "#0f172a"), featured: false },
-      { id: "p7", category: "רדידי אלומיניום", title: "רדיד אלומיניום רחב 45 ס\"מ עבה במיוחד", barcode: "7290011220073", image: createPlaceholderSVG("רדיד 45 ס\"מ", "#e2e8f0", "#0f172a"), featured: false },
-      { id: "p8", category: "ניילון נצמד", title: "ניילון נצמד 30 ס\"מ באריזת חיתוך נוחה", barcode: "7290011220080", image: createPlaceholderSVG("נצמד 30 ס\"מ", "#dcfce7", "#14532d"), featured: false },
-      { id: "p9", category: "ניילון נצמד", title: "ניילון נצמד תעשייתי 45 ס\"מ - 300 מטר", barcode: "7290011220097", image: createPlaceholderSVG("נצמד 45 ס\"מ", "#dcfce7", "#14532d"), featured: false },
-      { id: "p10", category: "שונות", title: "נייר אפייה גיליונות 40x60 (קרטון 500 דף)", barcode: "7290011220103", image: createPlaceholderSVG("נייר אפייה", "#f3e8ff", "#4c1d95"), featured: false },
-      { id: "p11", category: "שונות", title: "שקיות אשפה עבות 75x90 גליל 25 יח'", barcode: "7290011220110", image: createPlaceholderSVG("שקיות אשפה", "#f3e8ff", "#4c1d95"), featured: false }
+      { id: "p1", category: "תבניות אלומיניום", title: "תבנית אלומיניום מלבנית בינונית (R32)", barcode: "7290011220011", image: createPlaceholderSVG("תבנית מלבנית", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
+      { id: "p2", category: "תבניות אלומיניום", title: "תבנית אלומיניום ענקית לתנור / גסטרונום", barcode: "7290011220028", image: createPlaceholderSVG("תבנית ענקית", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
+      { id: "p3", category: "תבניות אלומיניום", title: "תבנית אינגליש קייק אלומיניום מארז 10 יח'", barcode: "7290011220035", image: createPlaceholderSVG("אינגליש קייק", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
+      { id: "p4", category: "תבניות קשיחות", title: "תבנית קשיחה שחור-זהב מלבנית פרימיום", barcode: "7290011220042", image: createPlaceholderSVG("קשיחה זהב", "#fef3c7", "#78350f"), featured: false, cartonQty: null },
+      { id: "p5", category: "תבניות קשיחות", title: "תבנית קשיחה עגולה 28 ס\"מ + מכסה", barcode: "7290011220059", image: createPlaceholderSVG("קשיחה עגולה", "#fef3c7", "#78350f"), featured: false, cartonQty: null },
+      { id: "p6", category: "רדידי אלומיניום", title: "רדיד אלומיניום מקצועי 30 ס\"מ (אורך 100 מטר)", barcode: "7290011220066", image: createPlaceholderSVG("רדיד 30 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, cartonQty: null },
+      { id: "p7", category: "רדידי אלומיניום", title: "רדיד אלומיניום רחב 45 ס\"מ עבה במיוחד", barcode: "7290011220073", image: createPlaceholderSVG("רדיד 45 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, cartonQty: null },
+      { id: "p8", category: "ניילון נצמד", title: "ניילון נצמד 30 ס\"מ באריזת חיתוך נוחה", barcode: "7290011220080", image: createPlaceholderSVG("נצמד 30 ס\"מ", "#dcfce7", "#14532d"), featured: false, cartonQty: null },
+      { id: "p9", category: "ניילון נצמד", title: "ניילון נצמד תעשייתי 45 ס\"מ - 300 מטר", barcode: "7290011220097", image: createPlaceholderSVG("נצמד 45 ס\"מ", "#dcfce7", "#14532d"), featured: false, cartonQty: null },
+      { id: "p10", category: "שונות", title: "נייר אפייה גיליונות 40x60 (קרטון 500 דף)", barcode: "7290011220103", image: createPlaceholderSVG("נייר אפייה", "#f3e8ff", "#4c1d95"), featured: false, cartonQty: null },
+      { id: "p11", category: "שונות", title: "שקיות אשפה עבות 75x90 גליל 25 יח'", barcode: "7290011220110", image: createPlaceholderSVG("שקיות אשפה", "#f3e8ff", "#4c1d95"), featured: false, cartonQty: null }
     ];
 
     let products = JSON.parse(localStorage.getItem("boom_opal_products")) || [...DEFAULT_PRODUCTS];
@@ -464,6 +473,7 @@
     let activeCategory = "תבניות אלומיניום";
     let quantities = {};
     let uploadedBase64Image = null;
+    let editingProductId = null;
 
     function setCloudDot(status) {
       const dot = document.getElementById("cloudStatusDot");
@@ -636,10 +646,11 @@
             <div class="flex-1 min-w-0">
               ${prod.featured ? `<span class="inline-block mb-1 bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">★ חדש / מומלץ</span>` : ""}
               <h3 class="font-bold text-sm sm:text-base text-slate-800 leading-snug line-clamp-2">${escapeHtml(prod.title)}</h3>
-              <div class="flex items-center gap-1.5 mt-1">
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 <span class="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200">
                   ברקוד: ${escapeHtml(prod.barcode)}
                 </span>
+                ${prod.cartonQty ? `<span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-md border border-indigo-200">מומלץ: ${escapeHtml(prod.cartonQty)} מארזים בקרטון</span>` : ""}
               </div>
             </div>
 
@@ -744,7 +755,8 @@
               <div class="w-full aspect-square rounded-xl bg-white border border-slate-100 overflow-hidden mb-2 flex items-center justify-center">
                 <img src="${prod.image}" alt="${escapeHtml(prod.title)}" class="w-full h-full object-cover" />
               </div>
-              <p class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug mb-2">${escapeHtml(prod.title)}</p>
+              <p class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug mb-1">${escapeHtml(prod.title)}</p>
+              ${prod.cartonQty ? `<p class="text-[10px] font-bold text-indigo-700 mb-1.5">מומלץ: ${escapeHtml(prod.cartonQty)} בקרטון</p>` : `<div class="mb-2"></div>`}
             </div>
             ${currentQty > 0 ? `
               <div class="flex items-center justify-between bg-emerald-600 text-white rounded-xl px-2 py-1.5 text-xs font-extrabold">
@@ -977,7 +989,8 @@
       if (!prod) return;
       document.getElementById("modalImg").src = prod.image;
       document.getElementById("modalTitle").textContent = prod.title;
-      document.getElementById("modalBarcode").textContent = "ברקוד: " + prod.barcode + " | " + prod.category;
+      const cartonText = prod.cartonQty ? ` | מומלץ: ${prod.cartonQty} מארזים בקרטון` : "";
+      document.getElementById("modalBarcode").textContent = "ברקוד: " + prod.barcode + " | " + prod.category + cartonText;
       document.getElementById("imageModal").classList.remove("hidden");
     };
 
@@ -1016,6 +1029,7 @@
     }
 
     window.closeAdminPanel = function() {
+      window.cancelEditProduct();
       document.getElementById("adminPanelModal").classList.add("hidden");
       renderTabs();
       renderProducts();
@@ -1073,32 +1087,94 @@
       reader.readAsDataURL(file);
     };
 
+    window.startEditProduct = function(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      editingProductId = id;
+      document.getElementById("newProdTitle").value = prod.title || "";
+      document.getElementById("newProdBarcode").value = prod.barcode || "";
+      document.getElementById("newProdCategory").value = prod.category || "תבניות אלומיניום";
+      document.getElementById("newProdCartonQty").value = prod.cartonQty || "";
+      document.getElementById("newProdFeatured").checked = !!prod.featured;
+      document.getElementById("newProdImageFile").value = "";
+      uploadedBase64Image = null;
+
+      if (prod.image) {
+        document.getElementById("newImgPreview").src = prod.image;
+        document.getElementById("newImgPreviewWrap").classList.remove("hidden");
+      } else {
+        document.getElementById("newImgPreviewWrap").classList.add("hidden");
+      }
+
+      document.getElementById("productFormHeading").textContent = "עריכת פריט קיים";
+      document.getElementById("saveProductBtn").textContent = "שמור שינויים בפריט";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("productFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.cancelEditProduct = function() {
+      editingProductId = null;
+      document.getElementById("newProdTitle").value = "";
+      document.getElementById("newProdBarcode").value = "";
+      document.getElementById("newProdCartonQty").value = "";
+      document.getElementById("newProdFeatured").checked = false;
+      document.getElementById("newProdImageFile").value = "";
+      document.getElementById("newImgPreviewWrap").classList.add("hidden");
+      uploadedBase64Image = null;
+      document.getElementById("productFormHeading").textContent = "הוספת פריט חדש למגוון";
+      document.getElementById("saveProductBtn").textContent = "+ הוסף פריט לרשימת המגוון";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    };
+
     window.addNewProduct = async function() {
       const title = document.getElementById("newProdTitle").value.trim();
       const barcode = document.getElementById("newProdBarcode").value.trim();
       const category = document.getElementById("newProdCategory").value;
+      const cartonRaw = document.getElementById("newProdCartonQty").value.trim();
+      const cartonQty = cartonRaw ? Math.max(1, parseInt(cartonRaw, 10)) : null;
       const featured = document.getElementById("newProdFeatured").checked;
+
       if (!title || !barcode) {
         showToast("נא למלא תיאור פריט וברקוד");
         return;
       }
+
+      if (editingProductId) {
+        const idx = products.findIndex(p => p.id === editingProductId);
+        if (idx !== -1) {
+          products[idx] = {
+            ...products[idx],
+            title,
+            barcode,
+            category,
+            cartonQty,
+            featured,
+            image: uploadedBase64Image || products[idx].image
+          };
+        }
+        await syncStateToCloud();
+        checkMonthlyAlertBadge();
+        window.cancelEditProduct();
+        renderAdminProducts();
+        renderTabs();
+        renderProducts();
+        showToast("הפריט עודכן ונשמר בענן!");
+        return;
+      }
+
       const newProduct = {
         id: "p_" + Date.now(),
         category,
         title,
         barcode,
+        cartonQty,
         featured,
         image: uploadedBase64Image || createPlaceholderSVG(title.slice(0, 12), "#e0e7ff", "#1e1b4b")
       };
       products.unshift(newProduct);
       await syncStateToCloud();
       checkMonthlyAlertBadge();
-      document.getElementById("newProdTitle").value = "";
-      document.getElementById("newProdBarcode").value = "";
-      document.getElementById("newProdFeatured").checked = false;
-      document.getElementById("newProdImageFile").value = "";
-      document.getElementById("newImgPreviewWrap").classList.add("hidden");
-      uploadedBase64Image = null;
+      window.cancelEditProduct();
       renderAdminProducts();
       showToast("הפריט נוסף ונשמר בענן!");
     };
@@ -1115,6 +1191,7 @@
     };
 
     window.deleteProduct = async function(id) {
+      if (editingProductId === id) window.cancelEditProduct();
       products = products.filter(p => p.id !== id);
       delete quantities[id];
       await syncStateToCloud();
@@ -1148,10 +1225,15 @@
             <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover border bg-slate-50 shrink-0" />
             <div class="min-w-0">
               <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(p.title)}</p>
-              <p class="text-xs text-slate-500">ברקוד: ${escapeHtml(p.barcode)} • <span class="text-indigo-700 font-semibold">${p.category}</span></p>
+              <p class="text-xs text-slate-500">
+                ברקוד: ${escapeHtml(p.barcode)} • <span class="text-indigo-700 font-semibold">${p.category}</span>
+                ${p.cartonQty ? ` • <span class="text-slate-700 font-semibold">מומלץ: ${escapeHtml(p.cartonQty)} בקרטון</span>` : ""}
+              </p>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="startEditProduct('${p.id}')" title="ערוך פריט"
+              class="w-9 h-9 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center text-sm font-bold transition">✎</button>
             <button onclick="toggleFeaturedProduct('${p.id}')" title="${p.featured ? 'הסר ממומלצים' : 'סמן כחדש/מומלץ'}"
               class="w-9 h-9 rounded-lg border flex items-center justify-center text-lg transition ${p.featured ? 'bg-amber-400 border-amber-500 text-indigo-950 shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'}">★</button>
             <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
