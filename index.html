@@ -92,6 +92,36 @@
 
   <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
+    <!-- באנר הדרכה קצר לאייפון -->
+    <div id="iosInstallBanner" class="hidden bg-indigo-950 text-white rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 leading-snug">
+        <span class="text-base">📲</span>
+        <span>באייפון: להתקנה כאפליקציה לחץ על כפתור <strong>השיתוף (↑)</strong> למטה ובחר <strong>״הוסף למסך הבית״</strong></span>
+      </div>
+      <button onclick="dismissIosBanner()" class="text-white/70 hover:text-white font-bold px-1.5 text-sm">✕</button>
+    </div>
+
+    <!-- קרוסלה מסתובבת של חדשים ומומלצים -->
+    <section id="featuredCarouselSection" onclick="goToFeaturedTab()"
+      class="hidden bg-gradient-to-l from-amber-50 via-white to-amber-50 rounded-2xl p-3.5 shadow-sm border border-amber-300/80 cursor-pointer active:scale-[0.99] transition overflow-hidden">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-1.5">
+          <span class="bg-amber-400 text-indigo-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">★ חדשים ומומלצים</span>
+          <span class="text-[11px] font-bold text-amber-900">לחץ לצפייה בכל המומלצים ←</span>
+        </div>
+        <div id="carouselDots" class="flex items-center gap-1"></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border border-amber-200 overflow-hidden shrink-0 shadow-xs">
+          <img id="carouselImg" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="carouselTitle" class="font-extrabold text-sm sm:text-base text-slate-900 truncate"></p>
+          <p id="carouselSub" class="text-xs text-slate-500 mt-0.5 truncate"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="relative" id="branchFieldWrapper">
@@ -290,7 +320,7 @@
 
     <div class="max-w-5xl mx-auto p-4 space-y-6 pb-16">
 
-      <!-- לשונית הזמנות שהתקבלו -->
+      <!-- לשונית הזמנות -->
       <div id="adminOrdersSection" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
           <div>
@@ -305,7 +335,7 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-right border-collapse min-w-[760px]">
+          <table class="w-full text-right border-collapse min-w-[780px]">
             <thead class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
               <tr>
                 <th class="px-3.5 py-3">סניף</th>
@@ -321,7 +351,7 @@
           </table>
         </div>
       </div>
-      
+
       <!-- לשונית ניהול מוצרים -->
       <div id="adminProductsSection" class="hidden space-y-6">
         <div id="productFormCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
@@ -350,9 +380,8 @@
                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600">
                 <option value="תבניות אלומיניום">1. תבניות אלומיניום</option>
                 <option value="תבניות קשיחות">2. תבניות קשיחות</option>
-                <option value="רדידי אלומיניום">3. רדידי אלומיניום</option>
-                <option value="ניילון נצמד">4. ניילון נצמד</option>
-                <option value="שונות">5. שונות</option>
+                <option value="רדידים ונצמדים">3. רדידים ונצמדים</option>
+                <option value="שונות">4. שונות</option>
               </select>
             </div>
             <div>
@@ -361,21 +390,34 @@
                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">תמונת מוצר (מהמכשיר)</label>
-              <input type="file" id="newProdImageFile" accept="image/*" onchange="previewNewImage(event)"
-                class="w-full text-xs text-slate-500 file:ml-2 file:py-2 file:px-2.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+              <label class="block text-xs font-bold text-slate-600 mb-1">כמות במשטח (אופציונלי)</label>
+              <input type="number" id="newProdPalletQty" min="1" inputmode="numeric" placeholder="השאר ריק אם לא רלוונטי"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+            </div>
+          </div>
+
+          <!-- אזור העלאת תמונה בגרירה, הדבקה (Ctrl+V) או לחיצה -->
+          <div id="imageDropZone"
+            onclick="document.getElementById('newProdImageFile').click()"
+            class="border-2 border-dashed border-slate-300 hover:border-indigo-500 hover:bg-indigo-50/40 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50">
+            <input type="file" id="newProdImageFile" accept="image/*" onchange="previewNewImage(event)" class="hidden" />
+            <div id="dropZonePrompt" class="space-y-1">
+              <div class="text-2xl">📷</div>
+              <p class="text-xs font-bold text-slate-700">גרור תמונה לכאן, לחץ לבחירה מהמכשיר, או הדבק עם <span class="font-mono bg-white border border-slate-200 px-1.5 py-0.5 rounded">Ctrl+V</span></p>
+            </div>
+            <div id="newImgPreviewWrap" class="hidden flex items-center justify-center gap-3">
+              <img id="newImgPreview" src="" class="w-16 h-16 object-cover rounded-lg border bg-white shadow-xs" />
+              <div class="text-right">
+                <p class="text-xs font-bold text-emerald-700">התמונה מוכנה לשמירה ✓</p>
+                <p class="text-[11px] text-slate-500">לחץ, גרור או הדבק שוב כדי להחליף</p>
+              </div>
             </div>
           </div>
 
           <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer">
             <input type="checkbox" id="newProdFeatured" class="w-4 h-4 accent-amber-500 rounded" />
-            <span class="text-xs font-bold text-amber-900">★ סמן כמוצר חדש / מומלץ (יופיע גם בלשונית המומלצים)</span>
+            <span class="text-xs font-bold text-amber-900">★ סמן כמוצר חדש / מומלץ (יופיע גם בקרוסלה ובלשונית המומלצים)</span>
           </label>
-
-          <div id="newImgPreviewWrap" class="hidden flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <img id="newImgPreview" src="" class="w-14 h-14 object-cover rounded-lg border bg-white" />
-            <span class="text-xs text-slate-600 font-medium">תצוגה מקדימה של התמונה שתתווסף לענן</span>
-          </div>
 
           <button id="saveProductBtn" onclick="addNewProduct()"
             class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl text-sm shadow transition">
@@ -388,7 +430,9 @@
             <h3 class="font-extrabold text-base text-slate-800">פריטים קיימים במגוון</h3>
             <button onclick="restoreDefaultDemo()" class="text-xs text-indigo-600 underline font-semibold">אתחל נתוני דוגמה</button>
           </div>
-          <p class="text-[11px] text-slate-500">לחץ על ↑ / ↓ לשינוי סדר התצוגה אצל הלקוח, על ✎ לעריכה, או על ★ לסימון כמוצר חדש/מומלץ.</p>
+          <!-- לשוניות סינון לפי מחלקות -->
+          <div id="adminCategoryTabs" class="flex overflow-x-auto no-scrollbar gap-1.5 pb-1"></div>
+          <p class="text-[11px] text-slate-500">לחץ על פעיל/לא פעיל להסתרה או הצגה ללקוחות, ↑ / ↓ לשינוי סדר התצוגה, ✎ לעריכה, או ★ לסימון כמוצר חדש/מומלץ.</p>
           <div id="adminProductsList" class="divide-y divide-slate-100"></div>
         </div>
       </div>
@@ -422,7 +466,7 @@
         <div class="bg-gradient-to-l from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <h3 class="font-extrabold text-base text-slate-900">דוח מעקב פריטים שלא הוזמנו (30+ יום)</h3>
-            <p class="text-xs text-slate-600 mt-0.5">הצלבה אוטומטית בין כל סניפי בום לבין הפריטים במגוון</p>
+            <p class="text-xs text-slate-600 mt-0.5">הצלבה אוטומטית בין כל סניפי בום לבין הפריטים הפעילים במגוון</p>
           </div>
           <button onclick="exportMonthlyGapReport(true)"
             class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow flex items-center gap-2 shrink-0 transition">
@@ -457,10 +501,22 @@
     const CONFIG_DOC_REF = doc(db, "boom_opal_system", "main_state");
 
     const FEATURED_TAB = "★ חדשים ומומלצים";
-    const CATEGORIES = [FEATURED_TAB, "תבניות אלומיניום", "תבניות קשיחות", "רדידי אלומיניום", "ניילון נצמד", "שונות"];
+    const CATEGORIES = [FEATURED_TAB, "תבניות אלומיניום", "תבניות קשיחות", "רדידים ונצמדים", "שונות"];
     const OWNER_WHATSAPP = "972547675004";
     const ADMIN_PASS = "1826";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    function normalizeCategories(list) {
+      let changed = false;
+      const mapped = (list || []).map(p => {
+        if (p.category === "רדידי אלומיניום" || p.category === "ניילון נצמד") {
+          changed = true;
+          return { ...p, category: "רדידים ונצמדים" };
+        }
+        return p;
+      });
+      return { mapped, changed };
+    }
 
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -480,6 +536,22 @@
       deferredInstallPrompt = null;
     };
 
+    function maybeShowIosBanner() {
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      const isInStandaloneMode = ("standalone" in window.navigator) && window.navigator.standalone;
+      const dismissed = localStorage.getItem("boom_opal_ios_banner_dismissed") === "1";
+      if (isIos && !isInStandaloneMode && !dismissed) {
+        const banner = document.getElementById("iosInstallBanner");
+        if (banner) banner.classList.remove("hidden");
+      }
+    }
+
+    window.dismissIosBanner = function() {
+      localStorage.setItem("boom_opal_ios_banner_dismissed", "1");
+      const banner = document.getElementById("iosInstallBanner");
+      if (banner) banner.classList.add("hidden");
+    };
+
     function createPlaceholderSVG(label, bgColor = "#e0e7ff", textColor = "#1e1b4b") {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="24" fill="${bgColor}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="22" fill="${textColor}">${label}</text></svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
@@ -492,30 +564,34 @@
     ];
 
     const DEFAULT_PRODUCTS = [
-      { id: "p1", category: "תבניות אלומיניום", title: "תבנית אלומיניום מלבנית בינונית (R32)", barcode: "7290011220011", image: createPlaceholderSVG("תבנית מלבנית", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
-      { id: "p2", category: "תבניות אלומיניום", title: "תבנית אלומיניום ענקית לתנור / גסטרונום", barcode: "7290011220028", image: createPlaceholderSVG("תבנית ענקית", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
-      { id: "p3", category: "תבניות אלומיניום", title: "תבנית אינגליש קייק אלומיניום מארז 10 יח'", barcode: "7290011220035", image: createPlaceholderSVG("אינגליש קייק", "#dbeafe", "#1e3a8a"), featured: false, cartonQty: null },
-      { id: "p4", category: "תבניות קשיחות", title: "תבנית קשיחה שחור-זהב מלבנית פרימיום", barcode: "7290011220042", image: createPlaceholderSVG("קשיחה זהב", "#fef3c7", "#78350f"), featured: false, cartonQty: null },
-      { id: "p5", category: "תבניות קשיחות", title: "תבנית קשיחה עגולה 28 ס\"מ + מכסה", barcode: "7290011220059", image: createPlaceholderSVG("קשיחה עגולה", "#fef3c7", "#78350f"), featured: false, cartonQty: null },
-      { id: "p6", category: "רדידי אלומיניום", title: "רדיד אלומיניום מקצועי 30 ס\"מ (אורך 100 מטר)", barcode: "7290011220066", image: createPlaceholderSVG("רדיד 30 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, cartonQty: null },
-      { id: "p7", category: "רדידי אלומיניום", title: "רדיד אלומיניום רחב 45 ס\"מ עבה במיוחד", barcode: "7290011220073", image: createPlaceholderSVG("רדיד 45 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, cartonQty: null },
-      { id: "p8", category: "ניילון נצמד", title: "ניילון נצמד 30 ס\"מ באריזת חיתוך נוחה", barcode: "7290011220080", image: createPlaceholderSVG("נצמד 30 ס\"מ", "#dcfce7", "#14532d"), featured: false, cartonQty: null },
-      { id: "p9", category: "ניילון נצמד", title: "ניילון נצמד תעשייתי 45 ס\"מ - 300 מטר", barcode: "7290011220097", image: createPlaceholderSVG("נצמד 45 ס\"מ", "#dcfce7", "#14532d"), featured: false, cartonQty: null },
-      { id: "p10", category: "שונות", title: "נייר אפייה גיליונות 40x60 (קרטון 500 דף)", barcode: "7290011220103", image: createPlaceholderSVG("נייר אפייה", "#f3e8ff", "#4c1d95"), featured: false, cartonQty: null },
-      { id: "p11", category: "שונות", title: "שקיות אשפה עבות 75x90 גליל 25 יח'", barcode: "7290011220110", image: createPlaceholderSVG("שקיות אשפה", "#f3e8ff", "#4c1d95"), featured: false, cartonQty: null }
+      { id: "p1", category: "תבניות אלומיניום", title: "תבנית אלומיניום מלבנית בינונית (R32)", barcode: "7290011220011", image: createPlaceholderSVG("תבנית מלבנית", "#dbeafe", "#1e3a8a"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p2", category: "תבניות אלומיניום", title: "תבנית אלומיניום ענקית לתנור / גסטרונום", barcode: "7290011220028", image: createPlaceholderSVG("תבנית ענקית", "#dbeafe", "#1e3a8a"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p3", category: "תבניות אלומיניום", title: "תבנית אינגליש קייק אלומיניום מארז 10 יח'", barcode: "7290011220035", image: createPlaceholderSVG("אינגליש קייק", "#dbeafe", "#1e3a8a"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p4", category: "תבניות קשיחות", title: "תבנית קשיחה שחור-זהב מלבנית פרימיום", barcode: "7290011220042", image: createPlaceholderSVG("קשיחה זהב", "#fef3c7", "#78350f"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p5", category: "תבניות קשיחות", title: "תבנית קשיחה עגולה 28 ס\"מ + מכסה", barcode: "7290011220059", image: createPlaceholderSVG("קשיחה עגולה", "#fef3c7", "#78350f"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p6", category: "רדידים ונצמדים", title: "רדיד אלומיניום מקצועי 30 ס\"מ (אורך 100 מטר)", barcode: "7290011220066", image: createPlaceholderSVG("רדיד 30 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p7", category: "רדידים ונצמדים", title: "רדיד אלומיניום רחב 45 ס\"מ עבה במיוחד", barcode: "7290011220073", image: createPlaceholderSVG("רדיד 45 ס\"מ", "#e2e8f0", "#0f172a"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p8", category: "רדידים ונצמדים", title: "ניילון נצמד 30 ס\"מ באריזת חיתוך נוחה", barcode: "7290011220080", image: createPlaceholderSVG("נצמד 30 ס\"מ", "#dcfce7", "#14532d"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p9", category: "רדידים ונצמדים", title: "ניילון נצמד תעשייתי 45 ס\"מ - 300 מטר", barcode: "7290011220097", image: createPlaceholderSVG("נצמד 45 ס\"מ", "#dcfce7", "#14532d"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p10", category: "שונות", title: "נייר אפייה גיליונות 40x60 (קרטון 500 דף)", barcode: "7290011220103", image: createPlaceholderSVG("נייר אפייה", "#f3e8ff", "#4c1d95"), featured: false, active: true, cartonQty: null, palletQty: null },
+      { id: "p11", category: "שונות", title: "שקיות אשפה עבות 75x90 גליל 25 יח'", barcode: "7290011220110", image: createPlaceholderSVG("שקיות אשפה", "#f3e8ff", "#4c1d95"), featured: false, active: true, cartonQty: null, palletQty: null }
     ];
 
-    let products = JSON.parse(localStorage.getItem("boom_opal_products")) || [...DEFAULT_PRODUCTS];
+    const initialNorm = normalizeCategories(JSON.parse(localStorage.getItem("boom_opal_products")) || [...DEFAULT_PRODUCTS]);
+    let products = initialNorm.mapped;
     let branches = JSON.parse(localStorage.getItem("boom_opal_branches")) || [...DEFAULT_BRANCHES];
     let orderHistory = JSON.parse(localStorage.getItem("boom_opal_history")) || {};
     let ordersLog = JSON.parse(localStorage.getItem("boom_opal_orders_log")) || [];
     let lastMonthlyAlertShown = Number(localStorage.getItem("boom_opal_last_alert")) || 0;
 
     let activeCategory = "תבניות אלומיניום";
+    let adminProductsFilter = "all";
     let ordersFilter = "all";
     let quantities = {};
     let uploadedBase64Image = null;
     let editingProductId = null;
+    let carouselIndex = 0;
+    let carouselTimer = null;
 
     function setCloudDot(status) {
       const dot = document.getElementById("cloudStatusDot");
@@ -548,8 +624,11 @@
         setCloudDot("connected");
         if (snapshot.exists()) {
           const data = snapshot.data();
+          let needsMigrationSync = false;
           if (Array.isArray(data.products)) {
-            products = data.products;
+            const norm = normalizeCategories(data.products);
+            products = norm.mapped;
+            needsMigrationSync = norm.changed;
             localStorage.setItem("boom_opal_products", JSON.stringify(products));
           }
           if (Array.isArray(data.branches)) {
@@ -564,8 +643,12 @@
             ordersLog = data.ordersLog;
             localStorage.setItem("boom_opal_orders_log", JSON.stringify(ordersLog));
           }
+          if (needsMigrationSync) {
+            syncStateToCloud();
+          }
           renderTabs();
           renderProducts();
+          setupFeaturedCarousel();
           checkMonthlyAlertBadge();
           if (!document.getElementById("adminPanelModal").classList.contains("hidden")) {
             renderOrdersTable();
@@ -582,9 +665,130 @@
       });
     }
 
+    function setupFeaturedCarousel() {
+      const section = document.getElementById("featuredCarouselSection");
+      const featured = products.filter(p => p.featured && p.active !== false);
+      if (featured.length === 0) {
+        section.classList.add("hidden");
+        if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; }
+        return;
+      }
+      section.classList.remove("hidden");
+      if (carouselIndex >= featured.length) carouselIndex = 0;
+
+      const renderSlide = () => {
+        const currentFeatured = products.filter(p => p.featured && p.active !== false);
+        if (currentFeatured.length === 0) return;
+        const item = currentFeatured[carouselIndex % currentFeatured.length];
+        document.getElementById("carouselImg").src = item.image;
+        document.getElementById("carouselTitle").textContent = item.title;
+        const subParts = [item.category];
+        if (item.cartonQty) subParts.push(`כמות בקרטון: ${item.cartonQty} מארזים`);
+        if (item.palletQty) subParts.push(`כמות במשטח: ${item.palletQty} קרטונים`);
+        document.getElementById("carouselSub").textContent = subParts.join(" • ");
+
+        const dotsEl = document.getElementById("carouselDots");
+        dotsEl.innerHTML = currentFeatured.map((_, idx) =>
+          `<span class="w-1.5 h-1.5 rounded-full transition ${idx === (carouselIndex % currentFeatured.length) ? 'bg-amber-500 w-3' : 'bg-amber-200'}"></span>`
+        ).join("");
+      };
+
+      renderSlide();
+      if (carouselTimer) clearInterval(carouselTimer);
+      if (featured.length > 1) {
+        carouselTimer = setInterval(() => {
+          carouselIndex++;
+          renderSlide();
+        }, 3500);
+      }
+    }
+
+    window.goToFeaturedTab = function() {
+      window.selectCategory(FEATURED_TAB);
+      const list = document.getElementById("currentCategoryTitle");
+      if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_SIZE = 320;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+          } else {
+            if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          uploadedBase64Image = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("newImgPreview").src = uploadedBase64Image;
+          document.getElementById("newImgPreviewWrap").classList.remove("hidden");
+          document.getElementById("dropZonePrompt").classList.add("hidden");
+          showToast("התמונה נטענה בהצלחה!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setupImageDropAndPaste() {
+      const zone = document.getElementById("imageDropZone");
+      if (!zone) return;
+
+      ["dragenter", "dragover"].forEach(evtName => {
+        zone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add("border-indigo-600", "bg-indigo-50");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(evtName => {
+        zone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("border-indigo-600", "bg-indigo-50");
+        });
+      });
+
+      zone.addEventListener("drop", (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) processImageFile(files[0]);
+      });
+
+      document.addEventListener("paste", (e) => {
+        const adminModal = document.getElementById("adminPanelModal");
+        const prodSection = document.getElementById("adminProductsSection");
+        if (adminModal.classList.contains("hidden") || prodSection.classList.contains("hidden")) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.startsWith("image/")) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              processImageFile(file);
+              break;
+            }
+          }
+        }
+      });
+    }
+
     function init() {
+      maybeShowIosBanner();
+      setupImageDropAndPaste();
       renderTabs();
       renderProducts();
+      setupFeaturedCarousel();
       updateTotals();
       checkMonthlyAlertBadge();
       startCloudListener();
@@ -637,10 +841,11 @@
 
     function renderTabs() {
       const container = document.getElementById("tabsContainer");
+      const activeProducts = products.filter(p => p.active !== false);
       container.innerHTML = CATEGORIES.map((cat) => {
         const isActive = cat === activeCategory;
         const isFeatured = cat === FEATURED_TAB;
-        const catProducts = isFeatured ? products.filter(p => p.featured) : products.filter(p => p.category === cat);
+        const catProducts = isFeatured ? activeProducts.filter(p => p.featured) : activeProducts.filter(p => p.category === cat);
         const catCount = catProducts.reduce((sum, p) => sum + (quantities[p.id] > 0 ? 1 : 0), 0);
         return `
           <button onclick="selectCategory('${cat}')"
@@ -665,15 +870,16 @@
 
     function renderProducts() {
       const list = document.getElementById("productsList");
+      const activeProducts = products.filter(p => p.active !== false);
       const filtered = activeCategory === FEATURED_TAB
-        ? products.filter(p => p.featured)
-        : products.filter(p => p.category === activeCategory);
+        ? activeProducts.filter(p => p.featured)
+        : activeProducts.filter(p => p.category === activeCategory);
 
       if (filtered.length === 0) {
         list.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-dashed border-slate-300">
-            <p class="font-bold text-sm">אין כרגע פריטים בלשונית "${activeCategory}"</p>
-            <p class="text-xs mt-1">${activeCategory === FEATURED_TAB ? 'ניתן לסמן פריטים בכוכב (★) דרך כפתור הניהול כדי שיופיעו כאן' : 'ניתן להוסיף פריטים דרך כפתור הניהול בפינה העליונה'}</p>
+            <p class="font-bold text-sm">אין כרגע פריטים פעילים בלשונית "${activeCategory}"</p>
+            <p class="text-xs mt-1">${activeCategory === FEATURED_TAB ? 'ניתן לסמן פריטים בכוכב (★) דרך כפתור הניהול כדי שיופיעו כאן' : 'ניתן להוסיף או להפעיל פריטים דרך כפתור הניהול בפינה העליונה'}</p>
           </div>
         `;
         return;
@@ -699,6 +905,7 @@
                   ברקוד: ${escapeHtml(prod.barcode)}
                 </span>
                 ${prod.cartonQty ? `<span class="text-[11px] font-bold bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-md border border-indigo-200">כמות בקרטון: ${escapeHtml(prod.cartonQty)} מארזים</span>` : ""}
+                ${prod.palletQty ? `<span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200">כמות במשטח: ${escapeHtml(prod.palletQty)} קרטונים</span>` : ""}
               </div>
             </div>
 
@@ -763,6 +970,7 @@
       const now = Date.now();
       const branchHist = orderHistory[branchName] || {};
       return products.filter(prod => {
+        if (prod.active === false) return false;
         if (excludeCurrentCart && (quantities[prod.id] || 0) > 0) return false;
         const lastOrdered = branchHist[prod.id];
         if (!lastOrdered) return true;
@@ -783,7 +991,7 @@
         document.getElementById("ordererName").focus();
         return;
       }
-      const selectedItems = products.filter(p => (quantities[p.id] || 0) > 0);
+      const selectedItems = products.filter(p => p.active !== false && (quantities[p.id] || 0) > 0);
       if (selectedItems.length === 0) {
         showToast("לא נבחרו פריטים להזמנה");
         return;
@@ -804,7 +1012,8 @@
                 <img src="${prod.image}" alt="${escapeHtml(prod.title)}" class="w-full h-full object-cover" />
               </div>
               <p class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug mb-1">${escapeHtml(prod.title)}</p>
-              ${prod.cartonQty ? `<p class="text-[10px] font-bold text-indigo-700 mb-1.5">כמות בקרטון: ${escapeHtml(prod.cartonQty)} מארזים</p>` : `<div class="mb-2"></div>`}
+              ${prod.cartonQty ? `<p class="text-[10px] font-bold text-indigo-700 mb-1">כמות בקרטון: ${escapeHtml(prod.cartonQty)} מארזים</p>` : `<div class="mb-1"></div>`}
+              ${prod.palletQty ? `<p class="text-[10px] font-bold text-emerald-700 mb-1.5">כמות במשטח: ${escapeHtml(prod.palletQty)} קרטונים</p>` : `<div class="mb-1"></div>`}
             </div>
             ${currentQty > 0 ? `
               <div class="flex items-center justify-between bg-emerald-600 text-white rounded-xl px-2 py-1.5 text-xs font-extrabold">
@@ -845,7 +1054,7 @@
       const deliveryDate = document.getElementById("deliveryDate").value;
       const notes = document.getElementById("orderNotes").value.trim();
 
-      const selectedItems = products.filter(p => (quantities[p.id] || 0) > 0);
+      const selectedItems = products.filter(p => p.active !== false && (quantities[p.id] || 0) > 0);
       if (selectedItems.length === 0) {
         showToast("לא נבחרו פריטים להזמנה");
         return;
@@ -874,39 +1083,6 @@
       await syncStateToCloud();
       checkMonthlyAlertBadge();
 
-      try {
-        const wsData = [
-          ["מגוון בום אופל - טופס הזמנת סניף"],
-          ["תאריך הזמנה:", orderTimestamp],
-          ["שם הסניף:", branch],
-          ["שם המזמין:", orderer],
-          ["מועד אספקה מבוקש:", formattedDelivery || "לפי יום החלוקה הקבוע"],
-          ["הערות:", notes || "ללא"],
-          [],
-          ["קטגוריה", "ברקוד", "תיאור פריט", "כמות"]
-        ];
-        selectedItems.forEach(item => {
-          wsData.push([item.category, item.barcode, item.title, quantities[item.id]]);
-        });
-        const totalUnits = selectedItems.reduce((sum, item) => sum + quantities[item.id], 0);
-        wsData.push([]);
-        wsData.push(["", "", "סה\"כ קרטונים:", totalUnits]);
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-        ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 42 }, { wch: 12 }];
-        if (!wb.Workbook) wb.Workbook = {};
-        if (!wb.Workbook.Views) wb.Workbook.Views = [];
-        wb.Workbook.Views[0] = { RTL: true };
-
-        XLSX.utils.book_append_sheet(wb, ws, "הזמנת מגוון");
-        const safeBranch = branch.replace(/[^א-תa-zA-Z0-9_-]/g, "_");
-        XLSX.writeFile(wb, `הזמנת_בום_${safeBranch}_${orderTimestamp.replace(/\./g, "-")}.xlsx`);
-      } catch (err) {
-        console.error("Excel export error:", err);
-      }
-
-      // פורמט וואטסאפ נקי: שם סניף, תאריך באדום, פריטים ללא ברקוד + קר', והערות באדום
       let msg = `*${branch}*\n`;
       if (formattedDelivery) msg += `🔴 *${formattedDelivery}* 🔴\n`;
       msg += `\n`;
@@ -918,8 +1094,8 @@
       }
 
       const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
-      showToast("ההזמנה נשמרה והאקסל ירד! מעביר לוואטסאפ...");
-      setTimeout(() => { window.open(waUrl, "_blank"); }, 600);
+      showToast("ההזמנה נשמרה! מעביר לוואטסאפ...");
+      window.location.href = waUrl;
     };
 
     function getAllBranchesGapData() {
@@ -1017,11 +1193,11 @@
 
       tbody.innerHTML = filtered.map(o => {
         const isSent = o.status === "sent";
-        const itemsHtml = (o.items || []).map(it => `• ${escapeHtml(it.title)} — <strong>${escapeHtml(it.qty)} קר'</strong>`).join("<br>");
+        const itemsHtml = (o.items || []).map(it => `• ${escapeHtml(it.title)} — ${escapeHtml(it.qty)} קר'`).join("<br>");
         return `
           <tr class="${isSent ? 'bg-slate-50/60 text-slate-500' : 'bg-white'} hover:bg-indigo-50/30 transition align-top">
-            <td class="px-3.5 py-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(o.branch)}</td>
-            <td class="px-3.5 py-3 text-xs leading-relaxed">${itemsHtml}</td>
+            <td class="px-3.5 py-3 text-base sm:text-lg font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(o.branch)}</td>
+            <td class="px-3.5 py-3 text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">${itemsHtml}</td>
             <td class="px-3.5 py-3 text-xs whitespace-nowrap">${escapeHtml(o.orderDate || "")}</td>
             <td class="px-3.5 py-3 text-xs whitespace-nowrap">${escapeHtml(o.deliveryDate || "לפי יום חלוקה")}</td>
             <td class="px-3.5 py-3 text-xs">${o.notes ? `<span class="text-red-700 font-semibold">${escapeHtml(o.notes)}</span>` : "—"}</td>
@@ -1129,7 +1305,7 @@
         msg += `\n_(קובץ האקסל המלא ירד למכשיר)_`;
         const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(msg)}`;
         showToast("דוח האקסל ירד! פותח וואטסאפ...");
-        setTimeout(() => window.open(waUrl, "_blank"), 600);
+        setTimeout(() => { window.location.href = waUrl; }, 500);
       }
     };
 
@@ -1138,8 +1314,10 @@
       if (!prod) return;
       document.getElementById("modalImg").src = prod.image;
       document.getElementById("modalTitle").textContent = prod.title;
-      const cartonText = prod.cartonQty ? ` | כמות בקרטון: ${prod.cartonQty} מארזים` : "";
-      document.getElementById("modalBarcode").textContent = "ברקוד: " + prod.barcode + " | " + prod.category + cartonText;
+      let extraText = "";
+      if (prod.cartonQty) extraText += ` | כמות בקרטון: ${prod.cartonQty} מארזים`;
+      if (prod.palletQty) extraText += ` | כמות במשטח: ${prod.palletQty} קרטונים`;
+      document.getElementById("modalBarcode").textContent = "ברקוד: " + prod.barcode + " | " + prod.category + extraText;
       document.getElementById("imageModal").classList.remove("hidden");
     };
 
@@ -1183,6 +1361,7 @@
       document.getElementById("adminPanelModal").classList.add("hidden");
       renderTabs();
       renderProducts();
+      setupFeaturedCarousel();
     };
 
     window.switchAdminTab = function(tab) {
@@ -1210,33 +1389,29 @@
       if (tab === "report") renderGapReport();
     };
 
+    window.setAdminProductsFilter = function(cat) {
+      adminProductsFilter = cat;
+      renderAdminProducts();
+    };
+
+    window.toggleProductActive = async function(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      prod.active = prod.active === false ? true : false;
+      if (prod.active === false) delete quantities[id];
+      await syncStateToCloud();
+      renderAdminProducts();
+      renderTabs();
+      renderProducts();
+      setupFeaturedCarousel();
+      checkMonthlyAlertBadge();
+      updateTotals();
+      showToast(prod.active === false ? "הפריט הועבר ללא פעיל (הוסתר מהלקוחות)" : "הפריט הוחזר לפעיל ✓");
+    };
+
     window.previewNewImage = function(event) {
       const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_SIZE = 320;
-          let width = img.width;
-          let height = img.height;
-          if (width > height) {
-            if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
-          } else {
-            if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          uploadedBase64Image = canvas.toDataURL("image/jpeg", 0.78);
-          document.getElementById("newImgPreview").src = uploadedBase64Image;
-          document.getElementById("newImgPreviewWrap").classList.remove("hidden");
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      if (file) processImageFile(file);
     };
 
     window.startEditProduct = function(id) {
@@ -1247,6 +1422,7 @@
       document.getElementById("newProdBarcode").value = prod.barcode || "";
       document.getElementById("newProdCategory").value = prod.category || "תבניות אלומיניום";
       document.getElementById("newProdCartonQty").value = prod.cartonQty || "";
+      document.getElementById("newProdPalletQty").value = prod.palletQty || "";
       document.getElementById("newProdFeatured").checked = !!prod.featured;
       document.getElementById("newProdImageFile").value = "";
       uploadedBase64Image = null;
@@ -1254,8 +1430,10 @@
       if (prod.image) {
         document.getElementById("newImgPreview").src = prod.image;
         document.getElementById("newImgPreviewWrap").classList.remove("hidden");
+        document.getElementById("dropZonePrompt").classList.add("hidden");
       } else {
         document.getElementById("newImgPreviewWrap").classList.add("hidden");
+        document.getElementById("dropZonePrompt").classList.remove("hidden");
       }
 
       document.getElementById("productFormHeading").textContent = "עריכת פריט קיים";
@@ -1269,9 +1447,11 @@
       document.getElementById("newProdTitle").value = "";
       document.getElementById("newProdBarcode").value = "";
       document.getElementById("newProdCartonQty").value = "";
+      document.getElementById("newProdPalletQty").value = "";
       document.getElementById("newProdFeatured").checked = false;
       document.getElementById("newProdImageFile").value = "";
       document.getElementById("newImgPreviewWrap").classList.add("hidden");
+      document.getElementById("dropZonePrompt").classList.remove("hidden");
       uploadedBase64Image = null;
       document.getElementById("productFormHeading").textContent = "הוספת פריט חדש למגוון";
       document.getElementById("saveProductBtn").textContent = "+ הוסף פריט לרשימת המגוון";
@@ -1284,6 +1464,8 @@
       const category = document.getElementById("newProdCategory").value;
       const cartonRaw = document.getElementById("newProdCartonQty").value.trim();
       const cartonQty = cartonRaw ? Math.max(1, parseInt(cartonRaw, 10)) : null;
+      const palletRaw = document.getElementById("newProdPalletQty").value.trim();
+      const palletQty = palletRaw ? Math.max(1, parseInt(palletRaw, 10)) : null;
       const featured = document.getElementById("newProdFeatured").checked;
 
       if (!title || !barcode) {
@@ -1300,6 +1482,7 @@
             barcode,
             category,
             cartonQty,
+            palletQty,
             featured,
             image: uploadedBase64Image || products[idx].image
           };
@@ -1310,6 +1493,7 @@
         renderAdminProducts();
         renderTabs();
         renderProducts();
+        setupFeaturedCarousel();
         showToast("הפריט עודכן ונשמר בענן!");
         return;
       }
@@ -1320,7 +1504,9 @@
         title,
         barcode,
         cartonQty,
+        palletQty,
         featured,
+        active: true,
         image: uploadedBase64Image || createPlaceholderSVG(title.slice(0, 12), "#e0e7ff", "#1e1b4b")
       };
       products.unshift(newProduct);
@@ -1328,6 +1514,7 @@
       checkMonthlyAlertBadge();
       window.cancelEditProduct();
       renderAdminProducts();
+      setupFeaturedCarousel();
       showToast("הפריט נוסף ונשמר בענן!");
     };
 
@@ -1340,6 +1527,7 @@
       await syncStateToCloud();
       renderAdminProducts();
       renderProducts();
+      setupFeaturedCarousel();
       showToast("סדר המוצרים עודכן!");
     };
 
@@ -1351,6 +1539,7 @@
       renderAdminProducts();
       renderTabs();
       renderProducts();
+      setupFeaturedCarousel();
       showToast(prod.featured ? "סומן כמוצר חדש/מומלץ ★" : "הוסר מהמומלצים");
     };
 
@@ -1361,6 +1550,7 @@
       await syncStateToCloud();
       checkMonthlyAlertBadge();
       renderAdminProducts();
+      setupFeaturedCarousel();
       updateTotals();
       showToast("הפריט הוסר מהמגוון");
     };
@@ -1373,41 +1563,87 @@
       renderAdminProducts();
       renderAdminBranches();
       renderGapReport();
+      setupFeaturedCarousel();
       showToast("נתוני הדוגמה נשמרו בענן");
     };
 
     function renderAdminProducts() {
       document.getElementById("adminProductsCount").textContent = products.length;
+
+      const tabsEl = document.getElementById("adminCategoryTabs");
+      if (tabsEl) {
+        const filterOptions = [
+          { key: "all", label: `הכל (${products.length})` },
+          ...CATEGORIES.map(cat => {
+            const count = cat === FEATURED_TAB
+              ? products.filter(p => p.featured).length
+              : products.filter(p => p.category === cat).length;
+            return { key: cat, label: `${cat} (${count})` };
+          })
+        ];
+        tabsEl.innerHTML = filterOptions.map(opt => {
+          const isActive = adminProductsFilter === opt.key;
+          return `
+            <button type="button" onclick="setAdminProductsFilter('${opt.key}')"
+              class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                isActive ? "bg-indigo-900 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }">
+              ${opt.label}
+            </button>
+          `;
+        }).join("");
+      }
+
       const list = document.getElementById("adminProductsList");
-      if (products.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">הרשימה ריקה</p>`;
+      const filtered = adminProductsFilter === "all"
+        ? products
+        : adminProductsFilter === FEATURED_TAB
+          ? products.filter(p => p.featured)
+          : products.filter(p => p.category === adminProductsFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">אין פריטים במחלקה זו</p>`;
         return;
       }
-      list.innerHTML = products.map((p, idx) => `
-        <div class="py-2.5 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover border bg-slate-50 shrink-0" />
-            <div class="min-w-0">
-              <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(p.title)}</p>
-              <p class="text-xs text-slate-500">
-                ברקוד: ${escapeHtml(p.barcode)} • <span class="text-indigo-700 font-semibold">${p.category}</span>
-                ${p.cartonQty ? ` • <span class="text-slate-700 font-semibold">כמות בקרטון: ${escapeHtml(p.cartonQty)} מארזים</span>` : ""}
-              </p>
+
+      list.innerHTML = filtered.map(p => {
+        const globalIdx = products.findIndex(item => item.id === p.id);
+        const isActive = p.active !== false;
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-2 ${isActive ? '' : 'opacity-60'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${p.image}" class="w-11 h-11 rounded-lg object-cover border bg-slate-50 shrink-0 ${isActive ? '' : 'grayscale'}" />
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(p.title)}</p>
+                <p class="text-xs text-slate-500">
+                  ברקוד: ${escapeHtml(p.barcode)} • <span class="text-indigo-700 font-semibold">${p.category}</span>
+                  ${p.cartonQty ? ` • <span class="text-slate-700 font-semibold">כמות בקרטון: ${escapeHtml(p.cartonQty)} מארזים</span>` : ""}
+                  ${p.palletQty ? ` • <span class="text-emerald-700 font-semibold">כמות במשטח: ${escapeHtml(p.palletQty)} קרטונים</span>` : ""}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="toggleProductActive('${p.id}')" title="שנה סטטוס פעיל/לא פעיל"
+                class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition ${
+                  isActive
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                    : 'bg-slate-200 border-slate-300 text-slate-600 hover:bg-slate-300'
+                }">
+                ${isActive ? "פעיל" : "לא פעיל"}
+              </button>
+              <button onclick="moveProduct(${globalIdx}, -1)" ${globalIdx === 0 ? 'disabled' : ''} title="הזז למעלה"
+                class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↑</button>
+              <button onclick="moveProduct(${globalIdx}, 1)" ${globalIdx === products.length - 1 ? 'disabled' : ''} title="הזז למטה"
+                class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↓</button>
+              <button onclick="startEditProduct('${p.id}')" title="ערוך פריט"
+                class="w-8 h-8 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center text-sm font-bold transition">✎</button>
+              <button onclick="toggleFeaturedProduct('${p.id}')" title="${p.featured ? 'הסר ממומלצים' : 'סמן כחדש/מומלץ'}"
+                class="w-8 h-8 rounded-lg border flex items-center justify-center text-base transition ${p.featured ? 'bg-amber-400 border-amber-500 text-indigo-950 shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'}">★</button>
+              <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="moveProduct(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="הזז למעלה"
-              class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↑</button>
-            <button onclick="moveProduct(${idx}, 1)" ${idx === products.length - 1 ? 'disabled' : ''} title="הזז למטה"
-              class="w-7 h-8 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-200 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center text-xs font-extrabold transition">↓</button>
-            <button onclick="startEditProduct('${p.id}')" title="ערוך פריט"
-              class="w-8 h-8 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center text-sm font-bold transition">✎</button>
-            <button onclick="toggleFeaturedProduct('${p.id}')" title="${p.featured ? 'הסר ממומלצים' : 'סמן כחדש/מומלץ'}"
-              class="w-8 h-8 rounded-lg border flex items-center justify-center text-base transition ${p.featured ? 'bg-amber-400 border-amber-500 text-indigo-950 shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500'}">★</button>
-            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold">מחק</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     window.addNewBranch = async function() {
